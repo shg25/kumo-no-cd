@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>雲のシーディ キャラクター試作</title>
+<style>
+body{font-family:sans-serif;background:linear-gradient(180deg,#bfe8ff,#fff7e6);color:#263238;margin:0;padding:24px}
+h1{margin:0 0 6px}.sub{color:#567;margin-bottom:16px}.row{display:flex;gap:16px;flex-wrap:wrap}
+.card{background:rgba(255,255,255,.88);border-radius:18px;padding:16px;text-align:center;box-shadow:0 4px 14px rgba(80,120,160,.16)}
+svg{width:180px;height:180px}.name{font-weight:700}.note{font-size:13px;color:#567}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes carry{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(8px,-5px) rotate(2deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.bob{animation:bob 1.6s ease-in-out infinite;transform-origin:60px 70px}
+.carry{animation:carry 2.2s ease-in-out infinite;transform-origin:60px 70px}
+.eye{animation:blink 3.4s infinite;transform-origin:center;transform-box:fill-box}
+</style></head><body>
+<h1>雲のシーディ キャラクター試作</h1>
+<div class="sub">一筆書き輪郭・アニメーション・輪郭モーフィングの保存用試作です。</div>
+<div class="row">
+<div class="card"><svg viewBox="0 0 120 120"><g class="bob"><path d="M60 18 C76 18 88 29 92 43 C104 46 108 58 101 67 C95 75 88 72 86 80 C84 91 74 94 68 88 C64 96 52 97 47 89 C39 95 28 90 29 80 C20 78 15 68 21 60 C14 50 20 39 30 38 C35 26 46 18 60 18 Z" fill="#fff" stroke="#7fc8e8" stroke-width="4" stroke-linejoin="round"/><circle class="eye" cx="49" cy="55" r="4.5" fill="#263238"/><circle class="eye" cx="71" cy="55" r="4.5" fill="#263238"/><path d="M54 67 Q60 72 66 67" fill="none" stroke="#263238" stroke-width="3.5" stroke-linecap="round"/><circle cx="39" cy="64" r="6" fill="#ffb7c9" opacity=".8"/><circle cx="81" cy="64" r="6" fill="#ffb7c9" opacity=".8"/></g></svg><div class="name">通常</div><div class="note">上下ふわふわ＋瞬き</div></div>
+<div class="card"><svg viewBox="0 0 120 120"><g class="carry"><rect x="44" y="2" width="32" height="22" rx="6" fill="#ffd6a5" stroke="#e09f3e" stroke-width="3"/><path d="M60 2 V24 M44 13 H76" stroke="#e09f3e" stroke-width="2.5"/><path d="M60 18 C76 18 88 29 92 43 C104 46 108 58 101 67 C95 75 88 72 86 80 C84 91 74 94 68 88 C64 96 52 97 47 89 C39 95 28 90 29 80 C20 78 15 68 21 60 C14 50 20 39 30 38 C35 26 46 18 60 18 Z" fill="#fff" stroke="#7fc8e8" stroke-width="4" stroke-linejoin="round"/><circle class="eye" cx="49" cy="55" r="4.5" fill="#263238"/><circle class="eye" cx="71" cy="55" r="4.5" fill="#263238"/><path d="M53 66 Q60 73 67 66" fill="none" stroke="#263238" stroke-width="3.5" stroke-linecap="round"/><circle cx="39" cy="64" r="6" fill="#ffb7c9" opacity=".8"/><circle cx="81" cy="64" r="6" fill="#ffb7c9" opacity=".8"/></g></svg><div class="name">運搬中</div><div class="note">荷物を背負って揺れながらふわふわ</div></div>
+<div class="card"><svg viewBox="0 0 120 120"><path fill="#fff" stroke="#7fc8e8" stroke-width="4" stroke-linejoin="round"><animate attributeName="d" dur="2.8s" repeatCount="indefinite" values="M60 18 C76 18 88 29 92 43 C104 46 108 58 101 67 C95 75 88 72 86 80 C84 91 74 94 68 88 C64 96 52 97 47 89 C39 95 28 90 29 80 C20 78 15 68 21 60 C14 50 20 39 30 38 C35 26 46 18 60 18 Z;M60 14 C78 16 90 28 90 42 C104 44 110 57 102 68 C95 76 87 70 88 81 C88 93 76 96 68 88 C62 98 49 98 45 89 C36 96 25 89 28 78 C18 76 13 65 21 57 C13 47 21 35 32 36 C37 23 47 13 60 14 Z;M60 22 C74 20 87 30 93 44 C103 49 106 61 99 69 C92 76 86 72 84 82 C81 92 72 93 67 87 C62 94 51 94 47 87 C40 92 30 88 30 79 C21 76 17 66 23 59 C17 50 23 40 32 40 C37 29 47 23 60 22 Z;M60 18 C76 18 88 29 92 43 C104 46 108 58 101 67 C95 75 88 72 86 80 C84 91 74 94 68 88 C64 96 52 97 47 89 C39 95 28 90 29 80 C20 78 15 68 21 60 C14 50 20 39 30 38 C35 26 46 18 60 18 Z"/></path><circle class="eye" cx="49" cy="55" r="4.5" fill="#263238"/><circle class="eye" cx="71" cy="55" r="4.5" fill="#263238"/><path d="M54 67 Q60 72 66 67" fill="none" stroke="#263238" stroke-width="3.5" stroke-linecap="round"/><circle cx="39" cy="64" r="6" fill="#ffb7c9" opacity=".8"/><circle cx="81" cy="64" r="6" fill="#ffb7c9" opacity=".8"/></svg><div class="name">輪郭ぐにゃぐにゃ</div><div class="note">輪郭パス自体のモーフィング</div></div>
+</div></body></html>
