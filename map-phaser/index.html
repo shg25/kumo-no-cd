@@ -1,0 +1,96 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雲のシーディ Phaserマップ試作</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;color:#334155;background:linear-gradient(#bfe8ff,#fff7e6);text-align:center}main{max-width:1000px;margin:auto;padding:24px 16px}#game{border-radius:24px;overflow:hidden;box-shadow:0 18px 45px rgba(80,130,180,.25)}canvas{display:block;width:100%!important;height:auto!important}p{line-height:1.7}</style>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script></head><body><main>
+<h1>雲のシーディ マップ試作（Phaser）</h1>
+<p>左右キー／A・Dで移動、スペースでジャンプ。扉の前で↑キー／Wを押すと個別ページへ入ります。スマホは画面タップでも移動できます。</p>
+<div id="game"></div>
+<p id="hint">扉に近づいてみてください</p><p id="err" style="color:#b91c1c;font-weight:700"></p>
+</main><script>
+if(typeof Phaser==='undefined'){document.getElementById('err').textContent='Phaserの読み込みに失敗しました。ネットワーク環境でCDNがブロックされている可能性があります。GitHub Pages上では表示されるはずです。';}else{
+const doors=[
+ {x:260,label:'地上の集会場',url:'../ios/08-trigger/',color:0xffe9a8},
+ {x:620,label:'GitHubの雲\nCI/CD',url:'../ios/06-macos-runner/',color:0xffd6e7},
+ {x:980,label:'TestFlight',url:'../ios/03-testflight/',color:0xc9f2dc},
+ {x:1340,label:'App Store',url:'../ios/01-appstore/',color:0x7cc7ff},
+];
+class Scene extends Phaser.Scene{
+ create(){
+  const W=1600,H=540;
+  // 背景グラデーション＋遠景の雲（パララックス）
+  const g=this.add.graphics();
+  g.fillGradientStyle(0xa9e0ff,0xa9e0ff,0xfff3d6,0xfff3d6,1); g.fillRect(0,0,W,H);
+  this.bgClouds=[];
+  for(let i=0;i<14;i++){
+    const c=this.add.container(Phaser.Math.Between(0,W),Phaser.Math.Between(40,220));
+    const cg=this.add.graphics(); cg.fillStyle(0xffffff,.85);
+    cg.fillEllipse(0,10,130,44); cg.fillEllipse(-42,0,76,50); cg.fillEllipse(42,-4,86,58);
+    c.add(cg); c.setScrollFactor(.45); c.setScale(Phaser.Math.FloatBetween(.6,1.2));
+    this.bgClouds.push(c);
+  }
+  // 星
+  for(let i=0;i<40;i++){const s=this.add.star(Phaser.Math.Between(0,W),Phaser.Math.Between(20,260),5,3,7,0xfff3a6,.9);s.setScrollFactor(.6);}
+  // 足場の雲（書き込み）
+  this.platforms=this.physics.add.staticGroup();
+  const ground=this.add.graphics();
+  for(let x=0;x<W;x+=80){
+    ground.fillStyle(0xffffff,1); ground.fillEllipse(x+40,505,150,70);
+    ground.fillStyle(0xe8f4ff,1); ground.fillEllipse(x+20,522,110,44);
+    ground.lineStyle(3,0xbfe3f5,1); ground.strokeEllipse(x+40,505,150,70);
+  }
+  const floor=this.add.rectangle(W/2,530,W,60,0xffffff,0);
+  this.physics.add.existing(floor,true); this.platforms.add(floor);
+  // 浮島の足場
+  [[430,380],[800,340],[1160,380]].forEach(([x,y])=>{
+    const ig=this.add.graphics(); ig.fillStyle(0xffffff,1);
+    ig.fillEllipse(x,y,190,52); ig.fillEllipse(x-55,y-16,100,46); ig.fillEllipse(x+55,y-20,110,52);
+    ig.lineStyle(3,0xbfe3f5,1); ig.strokeEllipse(x,y,190,52);
+    const p=this.add.rectangle(x,y+8,180,24,0xffffff,0); this.physics.add.existing(p,true); this.platforms.add(p);
+  });
+  // 扉
+  this.doorObjs=doors.map(d=>{
+    const c=this.add.container(d.x,430);
+    const dg=this.add.graphics();
+    dg.fillStyle(0xfffdf6,1); dg.fillRoundedRect(-55,-95,110,140,18);
+    dg.lineStyle(5,d.color,1); dg.strokeRoundedRect(-55,-95,110,140,18);
+    dg.fillStyle(d.color,1); dg.fillTriangle(-68,-92,0,-145,68,-92);
+    dg.fillStyle(0xc9a06a,1); dg.fillRoundedRect(-20,-45,40,90,18);
+    const t=this.add.text(0,-175,d.label,{fontSize:'20px',fontStyle:'bold',color:'#334155',align:'center',stroke:'#ffffff',strokeThickness:5}).setOrigin(.5);
+    c.add([dg,t]); return {...d,obj:c};
+  });
+  // シーディ（描画してテクスチャ化）
+  const sg=this.make.graphics({x:0,y:0},false);
+  sg.fillStyle(0xffffff,1); sg.lineStyle(4,0xbfe3f5,1);
+  sg.fillEllipse(50,52,92,64); sg.fillEllipse(28,36,52,44); sg.fillEllipse(72,32,58,50);
+  sg.strokeEllipse(50,52,92,64);
+  sg.fillStyle(0x334155,1); sg.fillEllipse(42,48,8,12); sg.fillEllipse(66,48,8,12);
+  sg.fillStyle(0xffb6cf,1); sg.fillEllipse(24,60,18,10); sg.fillEllipse(80,60,18,10);
+  sg.generateTexture('seedy',100,90); sg.destroy();
+  this.player=this.physics.add.sprite(120,430,'seedy');
+  this.player.setCollideWorldBounds(true); this.player.body.setSize(70,60);
+  this.physics.add.collider(this.player,this.platforms);
+  this.cameras.main.setBounds(0,0,W,H); this.cameras.main.startFollow(this.player,true,.08,.08);
+  this.physics.world.setBounds(0,0,W,H);
+  this.cursors=this.input.keyboard.createCursorKeys();
+  this.keys=this.input.keyboard.addKeys('A,D,W,SPACE');
+  this.input.on('pointerdown',p=>{this.touchX=p.worldX;});
+  this.input.on('pointerup',()=>{this.touchX=null;});
+  this.bob=this.tweens.add({targets:this.player,scaleY:.94,duration:260,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+ }
+ update(){
+  const p=this.player; let vx=0;
+  if(this.cursors.left.isDown||this.keys.A.isDown)vx=-260;
+  if(this.cursors.right.isDown||this.keys.D.isDown)vx=260;
+  if(this.touchX!=null){vx=this.touchX>p.x+20?260:this.touchX<p.x-20?-260:0;}
+  p.setVelocityX(vx);
+  if(vx!==0)p.setFlipX(vx<0);
+  if((this.cursors.space.isDown||this.keys.SPACE.isDown)&&p.body.touching.down)p.setVelocityY(-520);
+  const near=this.doorObjs.find(d=>Math.abs(d.x-p.x)<80);
+  document.getElementById('hint').textContent=near?`「${near.label.replace('\n',' ')}」の前です。↑キー／Wで入ります`:'扉に近づいてみてください';
+  if(near&&(Phaser.Input.Keyboard.JustDown(this.cursors.up)||Phaser.Input.Keyboard.JustDown(this.keys.W))){
+    location.href=near.url;
+  }
+ }
+}
+new Phaser.Game({type:Phaser.AUTO,width:960,height:540,parent:'game',physics:{default:'arcade',arcade:{gravity:{y:1100}}},scene:Scene,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}});
+}
+</script></body></html>
