@@ -1,0 +1,40 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App Storeで公開される</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;color:#334155;background:linear-gradient(#bfe8ff,#fff7e6)}main{max-width:1000px;margin:auto;padding:28px 16px;text-align:center}h1{font-size:40px}.scene{background:rgba(255,255,255,.6);border-radius:28px;overflow:hidden}svg{width:100%;height:auto;display:block}.detail{background:#fffaf0;border-radius:24px;padding:22px;margin-top:18px;text-align:left;line-height:1.8}button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid #f06ba8;background:#fff;color:#b04d83;font-weight:800;cursor:pointer}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes shelf{0%{opacity:0;transform:translateY(-30px) scale(.8)}25%,100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dl{0%,30%{opacity:0;transform:translate(0,0)}55%{opacity:1}100%{opacity:1;transform:translate(var(--dx),var(--dy))}}
+@keyframes hop{0%,45%,100%{transform:translateY(0)}60%{transform:translateY(-14px)}}
+.play .app{animation:shelf 4.5s ease-out forwards}.play .copy{animation:dl 4.5s ease-in-out forwards}.play .person{animation:hop 4.5s ease-in-out forwards}
+.app{opacity:0;transform-origin:500px 210px}.copy{opacity:0}
+</style></head><body><main>
+<h1>App Storeで<span style="color:#f06ba8">公開</span>される</h1>
+<p>雲の上のお店にアプリが並び、地上の人たちがダウンロードします。これがゴールです。</p>
+<div class="scene" id="scene"><svg viewBox="0 0 1000 560">
+<rect width="1000" height="560" fill="#dff3ff"/>
+<!-- 雲の上のお店 -->
+<ellipse cx="500" cy="330" rx="330" ry="70" fill="#fff"/>
+<rect x="330" y="170" width="340" height="150" rx="24" fill="#fffdf6" stroke="#f0a6c6" stroke-width="4"/>
+<path d="M310 180L500 95L690 180Z" fill="#f06ba8"/>
+<text x="500" y="150" text-anchor="middle" font-weight="900" font-size="30" fill="#fff">App Store</text>
+<rect x="380" y="220" width="240" height="16" rx="8" fill="#f3e5cf"/>
+<g class="app"><rect x="455" y="150" width="90" height="90" rx="22" fill="#7cc7ff" stroke="#fff" stroke-width="5"/><text x="500" y="205" text-anchor="middle" font-size="42">☁️</text><text x="500" y="265" text-anchor="middle" font-weight="800" font-size="16">公開！</text></g>
+<circle cx="410" cy="200" r="16" fill="#ffd6e7"/><circle cx="590" cy="200" r="16" fill="#c9f2dc"/>
+<!-- 地上 -->
+<path d="M0 560V470Q500 420 1000 470V560Z" fill="#dff3d8"/>
+<g font-size="15" font-weight="800" text-anchor="middle">
+<g class="person"><ellipse cx="200" cy="500" rx="34" ry="27" fill="#ffe9a8"/><g class="eyes"><ellipse cx="192" cy="496" rx="3" ry="4.5" fill="#334155"/><ellipse cx="208" cy="496" rx="3" ry="4.5" fill="#334155"/></g><text x="200" y="545">地上の人</text></g>
+<g class="person"><ellipse cx="500" cy="515" rx="34" ry="27" fill="#ffd6e7"/><g class="eyes"><ellipse cx="492" cy="511" rx="3" ry="4.5" fill="#334155"/><ellipse cx="508" cy="511" rx="3" ry="4.5" fill="#334155"/></g><text x="500" y="555">地上の人</text></g>
+<g class="person"><ellipse cx="800" cy="500" rx="34" ry="27" fill="#b8ecd2"/><g class="eyes"><ellipse cx="792" cy="496" rx="3" ry="4.5" fill="#334155"/><ellipse cx="808" cy="496" rx="3" ry="4.5" fill="#334155"/></g><text x="800" y="545">地上の人</text></g>
+</g>
+<!-- DLされるコピー -->
+<g class="copy" style="--dx:-300px;--dy:270px"><rect x="478" y="185" width="44" height="44" rx="12" fill="#7cc7ff" stroke="#fff" stroke-width="3"/><text x="500" y="216" text-anchor="middle" font-size="22">☁️</text></g>
+<g class="copy" style="--dx:0px;--dy:285px"><rect x="478" y="185" width="44" height="44" rx="12" fill="#7cc7ff" stroke="#fff" stroke-width="3"/><text x="500" y="216" text-anchor="middle" font-size="22">☁️</text></g>
+<g class="copy" style="--dx:300px;--dy:270px"><rect x="478" y="185" width="44" height="44" rx="12" fill="#7cc7ff" stroke="#fff" stroke-width="3"/><text x="500" y="216" text-anchor="middle" font-size="22">☁️</text></g>
+<text x="500" y="405" text-anchor="middle" font-weight="800" font-size="17" fill="#3a7ca5">ダウンロード</text>
+</svg></div>
+<p><button onclick="play()">もう一度公開する</button></p>
+<section class="detail"><h2>ここで何が起きている？</h2>
+<p><strong>非エンジニア向け：</strong>雲の上のお店（App Store）にアプリが並びました。地上の人たちは、そこから自分のiPhoneへダウンロードします。ここが、すべての作業のゴールです。</p>
+<p><strong>エンジニア向けメモ：</strong>公開の判断とタイミングは人の仕事で、CDの自動化の境界線の外側です。ここから逆算すると、審査申請 → TestFlightへのアップロード → APIキー → 署名 → ビルド、という順に必要なものが見えてきます。</p>
+<p><strong>よくある詰まり：</strong>公開直前にメタデータやスクリーンショットの不備が見つかる、段階的公開の設定を忘れる。</p></section>
+</main><script>function play(){const s=document.getElementById('scene');s.classList.remove('play');void s.offsetWidth;s.classList.add('play')}play();</script></body></html>

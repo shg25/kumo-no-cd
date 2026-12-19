@@ -1,0 +1,38 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雲のシーディ 作業リスト</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;color:#334155;background:linear-gradient(#bfe8ff,#fff7e6)}main{max-width:1000px;margin:auto;padding:28px 16px}h1{text-align:center}h1 span{color:#f06ba8}.sub{text-align:center;line-height:1.7}section{background:rgba(255,255,255,.75);border-radius:24px;padding:20px 24px;margin:18px 0}h2{margin:0 0 12px}.item{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:16px;padding:14px 16px;margin:10px 0;border:2px solid #f3e5cf}.num{font-weight:900;color:#f06ba8;font-size:20px;min-width:34px}.item b{display:block}.item span{font-size:14px;color:#64748b;line-height:1.6}.tag{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}.done{background:#dcfce7;color:#166534}.todo{background:#fef3c7;color:#92400e}.later{background:#e5e7eb;color:#4b5563}a{color:#b04d83;font-weight:800}</style></head><body><main>
+<h1>雲の<span>シーディ</span> 作業リスト</h1>
+<p class="sub">具体例の個別ページへ移動するための一覧です。<br>全体マップからも行ける導線は、後でつなぎます。</p>
+
+<section><h2>全体</h2>
+<div class="item"><div class="num">0</div><div><b><a href="map/">全体マップ v0.4</a></b><span>地上の集会場、GitHubの雲（CI/CD）、ストアの諸雲、見守りの雲。随時ブラッシュアップ。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">-</div><div><b>ロゴ長方形版</b><span>Aベース、シーディ右下。文字は丸みで雰囲気を寄せる。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">-</div><div><b>GitHub Pages公開</b><span>公開リポジトリ前提。有効化は確認してから。</span></div><div class="tag later">後で</div></div>
+</section>
+
+<section><h2>具体例：iOS編（ゴールから逆算）</h2>
+<div class="item"><div class="num">1</div><div><b><a href="ios/01-appstore/">App Storeで公開される</a></b><span>ゴール。人が集まる広場にアプリが並ぶ場面。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">2</div><div><b><a href="ios/signing-review/">App Store Connectで審査申請する</a></b><span>人の判断。デプロイ大王の門。自動化の境界線の外。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">3</div><div><b><a href="ios/03-testflight/">TestFlightへ .ipa をアップロードする</a></b><span>CDの役目はここまで。シーディがお届けするアニメ。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">4</div><div><b><a href="ios/04-api-key/">App Store Connect APIキー</a></b><span>Issuer ID / Key ID / .p8。鍵アイテムとして見せる。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">5</div><div><b><a href="ios/signing-review/">証明書とプロビジョニングプロファイルで署名する</a></b><span>サイニィの場面。CDの中の道具として。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">6</div><div><b><a href="ios/06-macos-runner/">macOS Runnerでビルドする</a></b><span>ビルディの場面。Xcodeが必要な理由。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">7</div><div><b><a href="ios/07-secrets-yaml/">GitHub SecretsとYAML</a></b><span>ヤムルの場面。秘密情報の置き場所は正確に。</span></div><div class="tag done">試作あり</div></div>
+<div class="item"><div class="num">8</div><div><b><a href="ios/08-trigger/">トリガー（タグpush／手動実行）</a></b><span>起点。地上の集会場から雲へ投げる場面。</span></div><div class="tag done">試作あり</div></div>
+</section>
+
+<section><h2>具体例：Android編（対になる流れ）</h2>
+<div class="item"><div class="num">1</div><div><b>Google Playで公開される</b><span>ゴール。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">2</div><div><b>Google Play Consoleで審査申請する</b><span>人の判断。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">3</div><div><b>内部テストへ .aab をアップロードする</b><span>シーディがお届けするアニメ。iOS編と対に。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">4</div><div><b>サービスアカウントJSON</b><span>鍵アイテム。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">5</div><div><b>keystoreで署名する</b><span>サイニィの場面。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">6</div><div><b>Linux Runnerでビルドする</b><span>ビルディの場面。macOSが要らない違い。</span></div><div class="tag todo">未着手</div></div>
+</section>
+
+<section><h2>共通・分岐</h2>
+<div class="item"><div class="num">-</div><div><b>テスト配信の共存</b><span>Firebase App Distribution／TestFlight／Play内部テスト。目的で使い分ける。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">-</div><div><b>バッドエンド（CD後回し）</b><span>権限不足、属人化、環境分けの後付け。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">-</div><div><b>見守りと運用の周回</b><span>ミハリィ（仮名）が地上へ通知し、次のリリースへ。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">-</div><div><b>続編候補：Firebase運用保守編</b><span>一通り終わってから。</span></div><div class="tag later">後で</div></div>
+</section>
+</main></body></html>

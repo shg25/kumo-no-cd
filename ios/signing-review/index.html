@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雲のシーディ｜署名と審査申請</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;color:#334155;background:linear-gradient(#bfe8ff,#fff7e6)}
+main{max-width:1000px;margin:auto;padding:28px 16px 48px;text-align:center}
+h1{font-size:38px;margin:.2em 0} h2{font-size:30px;margin:42px 0 6px}
+.lead{line-height:1.8}.scene{background:rgba(255,255,255,.62);border-radius:28px;overflow:hidden;box-shadow:0 8px 30px rgba(90,130,170,.14)}
+svg{width:100%;height:auto;display:block}
+.detail{background:#fffaf0;border-radius:24px;padding:20px 22px;margin-top:16px;text-align:left;line-height:1.85}
+button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid #f06ba8;background:#fff;color:#b04d83;font-weight:800;cursor:pointer}
+.tag{display:inline-block;background:#fff;border:2px dashed #f0a6c6;border-radius:999px;padding:4px 14px;font-weight:800;color:#b04d83}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+.bob{animation:bob 2.8s ease-in-out infinite}
+/* 署名 */
+@keyframes keyTurn{0%,18%{transform:rotate(0)}42%,72%{transform:rotate(38deg)}92%,100%{transform:rotate(0)}}
+@keyframes sealIn{0%,38%{opacity:0;transform:translateY(-70px) scale(1.25)}55%{opacity:1;transform:translateY(0) scale(.92)}66%,100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sparkle{0%,52%{opacity:0;transform:scale(.4)}68%{opacity:1;transform:scale(1.15)}86%,100%{opacity:0;transform:scale(1)}}
+@keyframes signedLabel{0%,58%{opacity:0;transform:translateY(10px)}74%,100%{opacity:1;transform:translateY(0)}}
+.key{transform-origin:392px 292px}.seal{opacity:0;transform-origin:610px 286px}.sparkles{opacity:0;transform-origin:610px 286px}.signed{opacity:0}
+.play .key{animation:keyTurn 4.4s ease-in-out forwards}
+.play .seal{animation:sealIn 4.4s ease-out forwards}
+.play .sparkles{animation:sparkle 4.4s ease-out forwards}
+.play .signed{animation:signedLabel 4.4s ease-out forwards}
+/* 審査申請 */
+@keyframes carry{0%{transform:translate(205px,318px)}38%{transform:translate(455px,238px)}68%,100%{transform:translate(650px,300px)}}
+@keyframes gateOpen{0%,66%{transform:rotate(0)}86%,100%{transform:rotate(-58deg)}}
+@keyframes reviewPop{0%,78%{opacity:0;transform:translateY(16px) scale(.8)}94%,100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes kingNod{0%,58%{transform:rotate(0)}72%{transform:rotate(5deg)}86%,100%{transform:rotate(0)}}
+.carrier{transform:translate(205px,318px)}
+.gate{transform-origin:742px 356px}.review{opacity:0;transform-origin:842px 238px}.king{transform-origin:742px 292px}
+.play .carrier{animation:carry 4.6s ease-in-out forwards}
+.play .gate{animation:gateOpen 4.6s ease-in-out forwards}
+.play .review{animation:reviewPop 4.6s ease-out forwards}
+.play .king{animation:kingNod 4.6s ease-in-out forwards}
+</style></head><body><main>
+<p class="tag">iOS具体例・個別ページ試作</p>
+<h1>TestFlightの前後、2つの場面</h1>
+<p class="lead">お届けの前に「署名」で荷物に封をして、お届けの後に「審査申請」で人の判断へ渡します。</p>
+
+<h2>1. サイニィの署名</h2>
+<p>できあがったアプリに、誰が作ったかを示す封をします。</p>
+<div class="scene" id="signing"><svg viewBox="0 0 1000 520" role="img" aria-label="サイニィが大きな鍵でアプリの荷物に署名の封をするアニメーション">
+<rect width="1000" height="520" fill="#dff3ff"/>
+<ellipse cx="500" cy="430" rx="430" ry="62" fill="#fff"/>
+<text x="500" y="468" text-anchor="middle" font-weight="800" font-size="21">GitHubの雲・CDエリア</text>
+<text x="500" y="494" text-anchor="middle" font-size="15">署名は独立した金庫ではなく、ビルドと組み合わせる道具</text>
+<!-- サイニィ -->
+<g transform="translate(300,318)"><g class="bob">
+<ellipse cx="-34" cy="48" rx="22" ry="11" fill="#7c6bd9"/><ellipse cx="38" cy="48" rx="22" ry="11" fill="#7c6bd9"/>
+<ellipse cx="0" cy="0" rx="72" ry="58" fill="#b9aef2"/>
+<path d="M-52-38Q0-82 54-38L42-24Q0-48-42-24Z" fill="#fff4c9"/>
+<ellipse class="eye" cx="-8" cy="-8" rx="6" ry="9" fill="#334155"/><ellipse class="eye" cx="28" cy="-8" rx="6" ry="9" fill="#334155"/>
+<path d="M4 12Q14 20 26 12" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="-38" cy="10" rx="12" ry="7" fill="#ffb6cf"/><ellipse cx="52" cy="10" rx="12" ry="7" fill="#ffb6cf"/>
+</g></g>
+<text x="300" y="418" text-anchor="middle" font-weight="900" font-size="21">サイニィ</text>
+<!-- 大きな鍵 -->
+<g class="key"><circle cx="392" cy="292" r="30" fill="none" stroke="#e8a13a" stroke-width="13"/><path d="M416 310L500 366M468 344l28-8M490 358l24-20" stroke="#e8a13a" stroke-width="13" stroke-linecap="round"/></g>
+<!-- 荷物 -->
+<g><rect x="535" y="232" width="150" height="112" rx="16" fill="#f2c078" stroke="#fff" stroke-width="5"/><path d="M535 272h150M610 232v112" stroke="#d99a4e" stroke-width="6"/><text x="610" y="226" text-anchor="middle" font-weight="900" font-size="20" fill="#7c4a12">アプリの荷物</text></g>
+<g class="sparkles" fill="#f6c453"><path d="M520 220l7 18 18 7-18 7-7 18-7-18-18-7 18-7Z"/><path d="M700 205l6 15 15 6-15 6-6 15-6-15-15-6 15-6Z"/><path d="M712 330l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/></g>
+<g class="seal"><circle cx="610" cy="286" r="38" fill="#e85d8a" stroke="#fff" stroke-width="5"/><path d="M592 286l13 14 25-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="signed"><rect x="742" y="252" width="178" height="58" rx="29" fill="#57b98a"/><text x="831" y="289" text-anchor="middle" font-weight="900" font-size="21" fill="#fff">署名できました</text></g>
+</svg></div>
+<p><button onclick="play('signing')">もう一度、封をする</button></p>
+<section class="detail">
+<p><strong>非エンジニア向け：</strong>署名は、荷物に「私たちが作りました。途中で中身は変わっていません」という封をすることです。この封がないと、iPhoneやTestFlightは荷物を受け取ってくれません。</p>
+<p><strong>エンジニア向けメモ：</strong>配布用証明書とプロビジョニングプロファイルを使い、Archive／Exportの過程で署名します。証明書の秘密鍵やパスワードはGitHub Secretsなどに置き、YAMLやリポジトリへ直接書きません。fastlane matchのような道具で管理する方法もあります。</p>
+<p><strong>よくある詰まり：</strong>証明書・プロファイルの期限切れ、Bundle IDやCapabilityの不一致、届け先ごとに必要な署名の取り違え。だから届け先と署名は、CD設計の最初にセットで決めます。</p>
+</section>
+
+<h2>2. デプロイ大王の審査申請</h2>
+<p>TestFlightで確認できた荷物を、公開してよいか人が判断します。</p>
+<div class="scene" id="review"><svg viewBox="0 0 1000 520" role="img" aria-label="シーディが荷物をデプロイ大王へ届け、審査の門が開くアニメーション">
+<rect width="1000" height="520" fill="#dff3ff"/>
+<ellipse cx="205" cy="400" rx="175" ry="54" fill="#fff"/><text x="205" y="405" text-anchor="middle" font-weight="800" font-size="21">TestFlightの雲</text><text x="205" y="431" text-anchor="middle" font-size="15">確認が終わった荷物</text>
+<ellipse cx="800" cy="402" rx="190" ry="56" fill="#fff"/><text x="800" y="430" text-anchor="middle" font-weight="800" font-size="21">App Storeの雲</text>
+<path d="M330 330C450 225 560 225 675 315" fill="none" stroke="#f2a65a" stroke-width="7" stroke-dasharray="2 18" stroke-linecap="round"/>
+<!-- 管理塔と門 -->
+<g><rect x="742" y="210" width="118" height="150" rx="14" fill="#ffe9a8"/><path d="M728 216L801 142L874 216Z" fill="#f2a65a"/><text x="801" y="196" text-anchor="middle" font-weight="800" font-size="16">管理塔</text></g>
+<g class="gate"><rect x="742" y="282" width="58" height="78" rx="8" fill="#c98a5a"/><circle cx="788" cy="322" r="5" fill="#fff4c9"/></g>
+<!-- デプロイ大王 -->
+<g class="king"><g transform="translate(700,300)">
+<ellipse cx="-30" cy="52" rx="20" ry="10" fill="#b04d83"/><ellipse cx="34" cy="52" rx="20" ry="10" fill="#b04d83"/>
+<ellipse cx="0" cy="0" rx="66" ry="56" fill="#f49ac1"/>
+<path d="M-38-48l14-30 20 22 18-30 18 30 20-22 12 32Q0-62-38-48Z" fill="#f6c453" stroke="#fff" stroke-width="3"/>
+<ellipse class="eye" cx="-6" cy="-6" rx="6" ry="9" fill="#334155"/><ellipse class="eye" cx="28" cy="-6" rx="6" ry="9" fill="#334155"/>
+<path d="M4 14Q15 21 27 14" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="-34" cy="12" rx="11" ry="7" fill="#ffd1e3"/><ellipse cx="50" cy="12" rx="11" ry="7" fill="#ffd1e3"/>
+</g></g>
+<text x="700" y="400" text-anchor="middle" font-weight="900" font-size="19">デプロイ大王</text>
+<!-- シーディ -->
+<g class="carrier"><g class="bob">
+<rect x="-34" y="-92" width="68" height="52" rx="10" fill="#f2c078" stroke="#fff" stroke-width="4"/><text x="0" y="-58" text-anchor="middle" font-weight="900" font-size="20" fill="#7c4a12">.ipa</text>
+<path d="M-58 22Q-72-10-42-16Q-46-48-12-44Q4-66 32-48Q62-54 62-18Q84 2 62 22Q34 42-6 34Q-44 42-58 22Z" fill="#fff" stroke="#bfe3f5" stroke-width="4"/>
+<ellipse class="eye" cx="-4" cy="-10" rx="5" ry="7" fill="#334155"/><ellipse class="eye" cx="22" cy="-10" rx="5" ry="7" fill="#334155"/>
+<path d="M4 6Q12 14 22 6" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="-24" cy="6" rx="10" ry="6" fill="#ffb6cf"/><ellipse cx="42" cy="6" rx="10" ry="6" fill="#ffb6cf"/>
+</g></g>
+<g class="review"><rect x="742" y="82" width="200" height="58" rx="29" fill="#57b98a"/><text x="842" y="119" text-anchor="middle" font-weight="900" font-size="21" fill="#fff">審査へ申請！</text></g>
+</svg></div>
+<p><button onclick="play('review')">もう一度、申請する</button></p>
+<section class="detail">
+<p><strong>非エンジニア向け：</strong>シーディは荷物を運ぶところまでが仕事です。「この内容で公開してよいか」を決めるのは人で、デプロイ大王が門の前で確認してから審査へ出します。</p>
+<p><strong>エンジニア向けメモ：</strong>App Store Connectでビルドを選び、スクリーンショットや説明文などのメタデータをそろえて審査へ提出します。提出操作自体はfastlane deliverなどで自動化もできますが、公開可否とリリースタイミングの判断は自動化の境界の外に置きます。</p>
+<p><strong>よくある詰まり：</strong>メタデータ卿がうるさくなる場所です。バージョン番号、リリースノート、プライバシー情報、審査用アカウントや連絡先の不足で差し戻されます。</p>
+</section>
+</main>
+<script>
+function play(id){const s=document.getElementById(id);s.classList.remove('play');void s.offsetWidth;s.classList.add('play')}
+play('signing');play('review');
+</script></body></html>

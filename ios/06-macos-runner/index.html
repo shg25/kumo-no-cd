@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6. macOS Runnerでビルドする</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;color:#334155;background:linear-gradient(#bfe8ff,#fff7e6)}main{max-width:1000px;margin:auto;padding:28px 16px;text-align:center}h1{font-size:38px}.scene{background:rgba(255,255,255,.6);border-radius:28px;overflow:hidden}svg{width:100%;height:auto;display:block}.detail{background:#fffaf0;border-radius:24px;padding:22px;margin-top:18px;text-align:left;line-height:1.8}button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid #f06ba8;background:#fff;color:#b04d83;font-weight:800;cursor:pointer}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes move{0%{transform:translate(200px,300px)}60%{transform:translate(620px,220px)}100%{transform:translate(720px,270px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes pop{0%,70%{opacity:0;transform:scale(.6)}90%,100%{opacity:1;transform:scale(1)}}
+.play .move{animation:move 4s ease-in-out forwards}.play .bob{animation:bob .9s ease-in-out infinite}.play .done{animation:pop 4s ease-out forwards}
+.move{transform:translate(200px,300px)}.done{opacity:0;transform-origin:800px 280px}</style></head><body><main>
+<h1>6. macOS Runnerでビルドする</h1><p>iOSアプリはmacOSとXcodeがないと作れません。雲の上のMacを借ります。</p>
+<div class="scene" id="scene"><svg viewBox="0 0 1000 520"><rect width="1000" height="520" fill="#dff3ff"/>
+<ellipse cx="200" cy="390" rx="170" ry="55" fill="#fff"/><text x="200" y="395" text-anchor="middle" font-weight="800" font-size="20">出発</text>
+<ellipse cx="800" cy="370" rx="180" ry="60" fill="#fff"/><text x="800" y="375" text-anchor="middle" font-weight="800" font-size="20">ビルディの仕事場</text>
+<path d="M320 330C470 230 600 230 700 310" fill="none" stroke="#f2a65a" stroke-width="7" stroke-dasharray="2 18" stroke-linecap="round"/>
+<g class="move"><g class="bob"><text x="0" y="-70" text-anchor="middle" font-size="64">🛠️</text>
+<path d="M-58 22Q-72-10-42-16Q-46-48-12-44Q4-66 32-48Q62-54 62-18Q84 2 62 22Q34 42-6 34Q-44 42-58 22Z" fill="#fff" stroke="#bfe3f5" stroke-width="4"/>
+<g class="eyes"><ellipse cx="-4" cy="-10" rx="5" ry="7" fill="#334155"/><ellipse cx="22" cy="-10" rx="5" ry="7" fill="#334155"/></g>
+<path d="M4 6Q12 14 22 6" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="-24" cy="6" rx="10" ry="6" fill="#ffb6cf"/><ellipse cx="42" cy="6" rx="10" ry="6" fill="#ffb6cf"/></g></g>
+<g class="done"><circle cx="800" cy="280" r="32" fill="#57b98a"/><path d="M783 280L796 294L820 266" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>
+</svg></div><p><button onclick="play()">もう一度見る</button></p>
+<section class="detail"><h2>ここで何が起きている？</h2><p><strong>非エンジニア向け：</strong>iOSアプリはmacOSとXcodeがないと作れません。雲の上のMacを借ります。</p><p><strong>エンジニア向けメモ：</strong>GitHub ActionsのmacOS RunnerでXcodeを動かしてビルドします。Runnerは実態としてはマシンで、ジョブごとに用意されて終われば消えます。Xcodeのバージョン指定が再現性の鍵です。</p><p><strong>よくある詰まり：</strong>XcodeやOSのバージョン不一致、依存関係の取得失敗、ビルド時間の長さ。</p>
+<p><a href="../../">作業リストへ戻る</a></p></section></main>
+<script>function play(){const s=document.getElementById('scene');s.classList.remove('play');void s.offsetWidth;s.classList.add('play')}play();</script></body></html>
