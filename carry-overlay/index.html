@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雲のシーディ 運搬アイテム別スプライト試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+<style>
+  body{font-family:"M PLUS Rounded 1c",sans-serif;margin:0;padding:20px;line-height:1.7;color:#173a4d;background:#fff}
+  main{max-width:960px}
+  h1{font-size:28px;margin:0 0 8px}
+  h2{font-size:20px;margin:28px 0 8px}
+  p{margin:6px 0}
+  .scene{aspect-ratio:16/9;max-height:540px;width:100%;background:#bfe9ff;overflow:hidden;border-radius:16px}
+  .scene canvas{width:100%!important;height:100%!important;display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{font:inherit;padding:8px 16px;border-radius:999px;cursor:pointer;border:1px solid #7cc7ff;background:#fff;color:#173a4d}
+  button[aria-pressed="true"]{background:#dff3ff;font-weight:700}
+  .items{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-top:8px}
+  .item{text-align:left;font-size:13px}
+  .item .box{border:1px dashed #7cc7ff;background:#bfe9ff;display:flex;align-items:flex-end;justify-content:center;min-height:96px;min-width:96px;padding:4px;box-sizing:border-box}
+  .item img{display:block}
+  pre{overflow:auto;padding:16px;border:1px solid #bfe3f5;border-radius:12px;line-height:1.55;background:#f7fcff}
+  .note{font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>運搬は、アイテムを別スプライトで重ねる</h1>
+  <p><strong>シーディのシートは idle／move／jump の3パターンだけ</strong>にします。</p>
+  <p>運ぶものはシートに入れず、別の絵として頭の上に重ねます。</p>
+  <p>そうすると、アイテムが96pxのコマより大きくても、細長くても、そのまま持たせられます。</p>
+
+  <h2>1. シーンで確認（16:9）</h2>
+  <p>アイテムを切り替えて、移動とジャンプを試してください。</p>
+  <p>アイテムは少し遅れて揺れるので、重さが出ます。</p>
+  <div class="scene" id="game"></div>
+  <div class="row" id="itemButtons">
+    <button data-item="ipa" aria-pressed="true">.ipa の箱（大きい）</button>
+    <button data-item="key" aria-pressed="false">署名の鍵（横長）</button>
+    <button data-item="yaml" aria-pressed="false">YAML の巻物（縦長）</button>
+    <button data-item="none" aria-pressed="false">なし</button>
+  </div>
+  <div class="row">
+    <button data-act="idle">idle</button>
+    <button data-act="move">move（左右へ）</button>
+    <button data-act="jump">jump（何度でも）</button>
+  </div>
+  <p id="state">いま：idle ／ .ipa の箱</p>
+
+  <h2>2. アイテムはコマに収まらなくてよい</h2>
+  <p>点線がシーディの1コマ（96×96px）です。</p>
+  <p>アイテムはそれぞれ好きな大きさで描き、下辺の真ん中を基準にします。</p>
+  <div class="items" id="itemGallery"></div>
+
+  <h2>3. ルールはこれだけ</h2>
+  <p><strong>持ち上げ位置</strong>は、足元を原点にして「頭の上あたり」の1点に固定します。</p>
+  <p>アイテム側は下辺中央を原点にそろえます。</p>
+  <p>あとはシーディとアイテムを同じ入れ物（Container）に入れるだけです。</p>
+  <p>移動もジャンプも入れ物ごと動くので、付いてきます。</p>
+  <pre>// シーディ：96×96px、idle / move / jump だけ
+const seedy = this.add.sprite(0, 0, 'seedy').setOrigin(0.5, 1);
+
+// アイテム：大きさ自由。下辺中央を原点に
+const item = this.add.sprite(0, -86, 'item-ipa').setOrigin(0.5, 1);
+
+// 同じ入れ物に入れる。動かすのは入れ物
+const carrier = this.add.container(480, 470, [seedy, item]);
+
+// アイテムだけ少し遅れて揺らすと、重さが出る
+this.tweens.add({ targets: item, y: -82, angle: 2,
+  duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });</pre>
+  <p class="note">プレビューでシーンが空白になる場合は、GitHub Pagesへ上げると確認できます。</p>
+  <p class="note">上のアイテム一覧と、この設定だけでも方式は確認できます。</p>
+</main>
+
+<script>
+// ---------- シーディ：idle / move / jump の6コマ（運搬コマは入れない） ----------
+function seedyFrame(o){
+  const eye = o.blink
+    ? '<path d="M-10 -10 H2 M16 -10 H28" stroke="#334155" stroke-width="4" stroke-linecap="round"/>'
+    : '<ellipse cx="-4" cy="-10" rx="5" ry="7" fill="#334155"/><ellipse cx="22" cy="-10" rx="5" ry="7" fill="#334155"/>';
+  return `<g transform="translate(${o.x+48},${54+(o.dy||0)}) scale(${(o.sx||1)*0.6},${(o.sy||1)*0.6}) rotate(${o.rot||0})">
+   <ellipse cx="-24" cy="42" rx="16" ry="9" fill="#7cc7ff"/><ellipse cx="30" cy="42" rx="16" ry="9" fill="#7cc7ff"/>
+   <path d="M-58 22 Q-72 -10 -42 -16 Q-46 -48 -12 -44 Q4 -66 32 -48 Q62 -54 62 -18 Q84 2 62 22 Q34 42 -6 34 Q-44 42 -58 22 Z" fill="#ffffff" stroke="#bfe3f5" stroke-width="4"/>
+   ${eye}
+   <path d="M4 6 Q12 14 22 6" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+   <ellipse cx="-24" cy="6" rx="10" ry="6" fill="#ffb6cf"/><ellipse cx="42" cy="6" rx="10" ry="6" fill="#ffb6cf"/>
+   <ellipse cx="${-56+(o.arm||0)}" cy="${18-(o.arm||0)}" rx="10" ry="7" fill="#ffffff" stroke="#bfe3f5" stroke-width="3"/>
+   <ellipse cx="${60-(o.arm||0)}" cy="${18-(o.arm||0)}" rx="10" ry="7" fill="#ffffff" stroke="#bfe3f5" stroke-width="3"/></g>`;
+}
+const frames=[
+  {},                             // 0 idle
+  {blink:true,sy:.94,dy:3},       // 1 idle（瞬き）
+  {dy:-8,arm:10,rot:-3},          // 2 move（浮上）
+  {dy:6,arm:-4,rot:3},            // 3 move（下降）
+  {sy:1.1,sx:.92,dy:-6,arm:14},   // 4 jump（伸びる）
+  {sy:.82,sx:1.12,dy:9,blink:true}// 5 jump（着地で潰れる）
+];
+const sheetSvg=`<svg xmlns="http://www.w3.org/2000/svg" width="${96*6}" height="96" viewBox="0 0 ${96*6} 96">`
+  + frames.map((f,i)=>seedyFrame({...f,x:i*96})).join('') + '</svg>';
+
+// ---------- アイテム：それぞれ好きな大きさ ----------
+const ITEMS={
+  ipa:{label:'.ipa の箱', w:132, h:74, svg:
+    '<rect x="6" y="18" width="120" height="50" rx="8" fill="#f4c97a" stroke="#c9a06a" stroke-width="4"/>'
+    +'<path d="M66 18 V68 M6 34 H126" stroke="#c9a06a" stroke-width="4"/>'
+    +'<text x="66" y="58" font-size="20" font-weight="bold" text-anchor="middle" fill="#7a5a24" font-family="sans-serif">.ipa</text>'},
+  key:{label:'署名の鍵', w:150, h:56, svg:
+    '<circle cx="30" cy="28" r="20" fill="none" stroke="#e0a83c" stroke-width="9"/>'
+    +'<path d="M48 28 H138 M112 28 V46 M132 28 V50" stroke="#e0a83c" stroke-width="9" stroke-linecap="round"/>'},
+  yaml:{label:'YAML の巻物', w:64, h:118, svg:
+    '<rect x="8" y="8" width="48" height="102" rx="8" fill="#ffffff" stroke="#bfe3f5" stroke-width="4"/>'
+    +'<path d="M18 30 H46 M18 48 H46 M18 66 H38 M18 84 H42" stroke="#7cc7ff" stroke-width="5" stroke-linecap="round"/>'}
+};
+function svgUrl(w,h,inner){
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+  return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(s)));
+}
+
+// アイテム一覧（点線＝96pxコマ）
+const gallery=document.getElementById('itemGallery');
+for(const [key,it] of Object.entries(ITEMS)){
+  const d=document.createElement('div'); d.className='item';
+  d.innerHTML=`<div class="box"><img alt="${it.label}" src="${svgUrl(it.w,it.h,it.svg)}"></div>${it.label}<br>${it.w}×${it.h}px`;
+  gallery.appendChild(d);
+}
+
+// ---------- Phaser ----------
+function loadImage(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});}
+(async()=>{
+  const sheetImg=await loadImage(svgUrl(96*6,96,frames.map((f,i)=>seedyFrame({...f,x:i*96})).join('')));
+  const itemImgs={};
+  for(const [k,it] of Object.entries(ITEMS)) itemImgs[k]=await loadImage(svgUrl(it.w,it.h,it.svg));
+
+  let sceneRef=null;
+  class Scene extends Phaser.Scene{
+    create(){
+      sceneRef=this;
+      const g=this.add.graphics();
+      g.fillStyle(0xbfe9ff,1); g.fillRect(0,0,960,540);   // 背景：水色ベタ塗り
+      g.fillStyle(0xffffff,1); g.fillRect(0,470,960,70);  // 地面：白ベタ塗り・直線
+      this.textures.addSpriteSheet('seedy',sheetImg,{frameWidth:96,frameHeight:96});
+      for(const k in ITEMS) this.textures.addImage('item-'+k,itemImgs[k]);
+      this.anims.create({key:'idle',frames:this.anims.generateFrameNumbers('seedy',{frames:[0,1]}),frameRate:2,repeat:-1});
+      this.anims.create({key:'move',frames:this.anims.generateFrameNumbers('seedy',{frames:[2,0,3,1]}),frameRate:6,repeat:-1});
+      this.anims.create({key:'jump',frames:this.anims.generateFrameNumbers('seedy',{frames:[4,2,5]}),frameRate:5,repeat:0});
+
+      this.seedy=this.add.sprite(0,0,'seedy').setDisplaySize(96,96).setOrigin(.5,1);
+      this.item=this.add.sprite(0,-86,'item-ipa').setOrigin(.5,1);
+      this.carrier=this.add.container(480,470,[this.seedy,this.item]);
+      this.seedy.play('idle');
+      this.sway=this.tweens.add({targets:this.item,y:-82,angle:2,duration:420,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+      this.dir=1;
+    }
+    setItem(k){
+      if(k==='none'){ this.item.setVisible(false); return; }
+      this.item.setTexture('item-'+k).setVisible(true);
+    }
+    act(k){
+      if(k==='idle'){ this.tweens.killTweensOf(this.carrier); this.carrier.y=470; this.seedy.play('idle'); }
+      if(k==='move'){
+        this.seedy.play('move');
+        this.tweens.killTweensOf(this.carrier);
+        this.dir*=-1;
+        this.seedy.setFlipX(this.dir<0);
+        this.tweens.add({targets:this.carrier,x:this.dir>0?760:200,duration:2600,ease:'Sine.easeInOut',
+          onComplete:()=>this.seedy.play('idle')});
+      }
+      if(k==='jump'){
+        this.seedy.play('jump');
+        this.tweens.add({targets:this.carrier,y:'-=120',duration:280,yoyo:true,ease:'Sine.easeOut',
+          onComplete:()=>this.seedy.play('idle')});
+      }
+    }
+  }
+  new Phaser.Game({type:Phaser.AUTO,width:960,height:540,parent:'game',scene:Scene,
+    scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}});
+
+  let curItem='ipa', curAct='idle';
+  const state=document.getElementById('state');
+  const show=()=>state.textContent=`いま：${curAct} ／ ${curItem==='none'?'アイテムなし':ITEMS[curItem].label}`;
+  document.querySelectorAll('#itemButtons button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#itemButtons button').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    curItem=b.dataset.item; if(sceneRef) sceneRef.setItem(curItem); show();
+  }));
+  document.querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',()=>{
+    curAct=b.dataset.act; if(sceneRef) sceneRef.act(curAct); show();
+  }));
+})();
+</script>
+</body>
+</html>
