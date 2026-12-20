@@ -1,18 +1,18 @@
 @import url("https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap");
 :root{--md-primary:#0284c7;--md-on-primary:#fff;--md-primary-container:#e0f2fe;--md-on-primary-container:#082f49;--md-surface:#f8fafc;--md-on-surface:#1e293b;--md-outline:#bae6fd}
-*{box-sizing:border-box}body{font-family:"M PLUS Rounded 1c",sans-serif!important;background:var(--md-surface);color:var(--md-on-surface)}
+*{box-sizing:border-box}body{margin:0;text-align:left}body{font-family:"M PLUS Rounded 1c",sans-serif;background:var(--md-surface);color:var(--md-on-surface)}
 a{color:var(--md-primary)}button,.btn{font-family:inherit;border-radius:999px}
 .site-nav{position:sticky;top:0;z-index:10;display:flex;gap:8px;align-items:center;padding:10px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--md-outline)}
 .site-nav a{text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--md-primary-container);color:var(--md-on-primary-container)}
 .site-nav a.home{background:var(--md-primary);color:var(--md-on-primary)}
 /* Site-wide color restriction (character/Phaser scenes keep their own colors) */
-body{background:linear-gradient(#e0f2fe,#f8fafc)!important}
-h1 span,.num{color:var(--md-primary)!important}
+body{background:linear-gradient(#e0f2fe,#f8fafc)}
+h1 span,.num{color:var(--md-primary)}
 a{color:var(--md-primary)}
-section,.item{border-color:var(--md-outline)!important}
-.tag.done,.tag.todo,.tag.later{background:var(--md-primary-container)!important;color:var(--md-on-primary-container)!important}
+section,.item{border-color:var(--md-outline)}
+.tag.done,.tag.todo,.tag.later{background:var(--md-primary-container);color:var(--md-on-primary-container)}
 a.item{text-decoration:none;color:inherit;display:flex}
-a.item:hover{border-color:var(--md-primary)!important;box-shadow:0 8px 24px rgba(2,132,199,.14)}
+a.item:hover{border-color:var(--md-primary);box-shadow:0 8px 24px rgba(2,132,199,.14)}
 
 /* Component patterns (Material roles only) */
 main{max-width:1000px;margin:auto;padding:28px 16px}

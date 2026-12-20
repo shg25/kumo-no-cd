@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App Storeで公開される</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;}main{max-width:1000px;margin:auto;padding:28px 16px;text-align:center}h1{font-size:40px}.scene{border-radius:28px;overflow:hidden}svg{width:100%;height:auto;display:block}.detail{border-radius:24px;padding:22px;margin-top:18px;text-align:left;line-height:1.8}button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid var(--md-primary);font-weight:800;cursor:pointer}
+<style>body{margin:0;}main{max-width:1000px;margin:auto;padding:28px 16px;text-align:left}h1{font-size:40px}.scene{border-radius:28px;overflow:hidden}svg{width:100%;height:auto;display:block}.detail{border-radius:24px;padding:22px;margin-top:18px;text-align:left;line-height:1.8}button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid var(--md-primary);font-weight:800;cursor:pointer}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes shelf{0%{opacity:0;transform:translateY(-30px) scale(.8)}25%,100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes dl{0%,30%{opacity:0;transform:translate(0,0)}55%{opacity:1}100%{opacity:1;transform:translate(var(--dx),var(--dy))}}
@@ -7,8 +7,8 @@
 .play .app{animation:shelf 4.5s ease-out forwards}.play .copy{animation:dl 4.5s ease-in-out forwards}.play .person{animation:hop 4.5s ease-in-out forwards}
 .app{opacity:0;transform-origin:500px 210px}.copy{opacity:0}
 </style><link rel="stylesheet" href="../../assets/site.css"></head><body><nav class="site-nav"><a class="home" href="../../">☁ 雲のシーディ</a><a href="../../map/">マップ</a><a href="../../map-phaser/">🎮</a></nav><main>
-<h1>App Storeで<span style="color:#f06ba8">公開</span>される</h1>
-<p>雲の上のお店にアプリが並び、地上の人たちがダウンロードします。これがゴールです。</p>
+<h1>App Storeで<span>公開</span>される</h1>
+<p>雲の上のお店にアプリが並び、地上の人たちがダウンロードします。<br>これがゴールです。</p>
 <div class="scene" id="scene"><svg viewBox="0 0 1000 560">
 <rect width="1000" height="560" fill="#dff3ff"/>
 <!-- 雲の上のお店 -->
@@ -34,7 +34,7 @@
 </svg></div>
 <p><button onclick="play()">もう一度公開する</button></p>
 <section class="detail"><h2>ここで何が起きている？</h2>
-<p><strong>非エンジニア向け：</strong>雲の上のお店（App Store）にアプリが並びました。地上の人たちは、そこから自分のiPhoneへダウンロードします。ここが、すべての作業のゴールです。</p>
-<p><strong>エンジニア向けメモ：</strong>公開の判断とタイミングは人の仕事で、CDの自動化の境界線の外側です。ここから逆算すると、審査申請 → TestFlightへのアップロード → APIキー → 署名 → ビルド、という順に必要なものが見えてきます。</p>
+<p><strong>非エンジニア向け：</strong>雲の上のお店（App Store）にアプリが並びました。<br>地上の人たちは、そこから自分のiPhoneへダウンロードします。<br>ここが、すべての作業のゴールです。</p>
+<p><strong>エンジニア向けメモ：</strong>公開の判断とタイミングは人の仕事で、CDの自動化の境界線の外側です。<br>ここから逆算すると、審査申請 → TestFlightへのアップロード → APIキー → 署名 → ビルド、という順に必要なものが見えてきます。</p>
 <p><strong>よくある詰まり：</strong>公開直前にメタデータやスクリーンショットの不備が見つかる、段階的公開の設定を忘れる。</p></section>
 </main><script>function play(){const s=document.getElementById('scene');s.classList.remove('play');void s.offsetWidth;s.classList.add('play')}play();</script></body></html>

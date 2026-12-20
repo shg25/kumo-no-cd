@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TestFlightへipaをお届け</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;}main{max-width:1000px;margin:auto;padding:28px 16px;text-align:center}h1{font-size:40px}.scene{border-radius:28px;overflow:hidden}svg{width:100%;height:auto;display:block}.detail{border-radius:24px;padding:22px;margin-top:18px;text-align:left;line-height:1.8}button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid var(--md-primary);font-weight:800;cursor:pointer}
+<style>body{margin:0;}main{max-width:1000px;margin:auto;padding:28px 16px;text-align:left}h1{font-size:40px}.scene{border-radius:28px;overflow:hidden}svg{width:100%;height:auto;display:block}.detail{border-radius:24px;padding:22px;margin-top:18px;text-align:left;line-height:1.8}button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid var(--md-primary);font-weight:800;cursor:pointer}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes deliver{0%{transform:translate(180px,300px)}35%{transform:translate(430px,210px)}65%{transform:translate(680px,250px)}82%{transform:translate(760px,270px)}100%{transform:translate(760px,270px)}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
@@ -8,7 +8,7 @@
 .play .seedy-move{animation:deliver 4.2s ease-in-out forwards}.play .bob{animation:bob .9s ease-in-out infinite}.play .ipa{animation:drop 4.2s ease-in forwards}.play .done{animation:pop 4.2s ease-out forwards}
 .seedy-move{transform:translate(180px,300px)}.done{opacity:0;transform-origin:820px 300px}
 </style><link rel="stylesheet" href="../../assets/site.css"></head><body><nav class="site-nav"><a class="home" href="../../">☁ 雲のシーディ</a><a href="../../map/">マップ</a><a href="../../map-phaser/">🎮</a></nav><main>
-<h1>TestFlightへ <span style="color:#f06ba8">.ipa</span> をお届け</h1>
+<h1>TestFlightへ <span>.ipa</span> をお届け</h1>
 <p>できあがった .ipa を、シーディがTestFlightの雲まで運びます。</p>
 <div class="scene" id="scene"><svg viewBox="0 0 1000 520">
 <rect width="1000" height="520" fill="#dff3ff"/>
@@ -26,7 +26,7 @@
 </svg></div>
 <p><button onclick="play()">もう一度お届けする</button></p>
 <section class="detail"><h2>ここで何が起きている？</h2>
-<p><strong>非エンジニア向け：</strong>アプリの荷物（.ipa）ができあがったので、シーディがTestFlightまで運んでいます。届くと、テスターが自分のiPhoneで試せるようになります。</p>
-<p><strong>エンジニア向けメモ：</strong>CDの役目はここまでです。アップロードにはApp Store Connect APIキー（Issuer ID / Key ID / .p8）が必要で、秘密情報はGitHub Secretsに置いてYAMLから参照します。審査申請と公開判断は、その先の人の仕事です。</p>
+<p><strong>非エンジニア向け：</strong>アプリの荷物（.ipa）ができあがったので、シーディがTestFlightまで運んでいます。<br>届くと、テスターが自分のiPhoneで試せるようになります。</p>
+<p><strong>エンジニア向けメモ：</strong>CDの役目はここまでです。<br>アップロードにはApp Store Connect APIキー（Issuer ID / Key ID / .p8）が必要で、秘密情報はGitHub Secretsに置いてYAMLから参照します。<br>審査申請と公開判断は、その先の人の仕事です。</p>
 <p><strong>よくある詰まり：</strong>APIキーの権限不足、証明書やプロビジョニングプロファイルの期限切れ、ビルド番号の重複。</p></section>
 </main><script>function play(){const s=document.getElementById('scene');s.classList.remove('play');void s.offsetWidth;s.classList.add('play')}play();</script></body></html>

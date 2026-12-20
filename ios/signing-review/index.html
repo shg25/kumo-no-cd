@@ -2,8 +2,8 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>雲のシーディ｜署名と審査申請</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;}
-main{max-width:1000px;margin:auto;padding:28px 16px 48px;text-align:center}
+body{margin:0;}
+main{max-width:1000px;margin:auto;padding:28px 16px 48px;text-align:left}
 h1{font-size:38px;margin:.2em 0} h2{font-size:30px;margin:42px 0 6px}
 .lead{line-height:1.8}.scene{border-radius:28px;overflow:hidden;box-shadow:0 8px 30px rgba(90,130,170,.14)}
 svg{width:100%;height:auto;display:block}
@@ -67,9 +67,9 @@ button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid var
 </svg></div>
 <p><button onclick="play('signing')">もう一度、封をする</button></p>
 <section class="detail">
-<p><strong>非エンジニア向け：</strong>署名は、荷物に「私たちが作りました。途中で中身は変わっていません」という封をすることです。この封がないと、iPhoneやTestFlightは荷物を受け取ってくれません。</p>
-<p><strong>エンジニア向けメモ：</strong>配布用証明書とプロビジョニングプロファイルを使い、Archive／Exportの過程で署名します。証明書の秘密鍵やパスワードはGitHub Secretsなどに置き、YAMLやリポジトリへ直接書きません。fastlane matchのような道具で管理する方法もあります。</p>
-<p><strong>よくある詰まり：</strong>証明書・プロファイルの期限切れ、Bundle IDやCapabilityの不一致、届け先ごとに必要な署名の取り違え。だから届け先と署名は、CD設計の最初にセットで決めます。</p>
+<p><strong>非エンジニア向け：</strong>署名は、荷物に「私たちが作りました。<br>途中で中身は変わっていません」という封をすることです。<br>この封がないと、iPhoneやTestFlightは荷物を受け取ってくれません。</p>
+<p><strong>エンジニア向けメモ：</strong>配布用証明書とプロビジョニングプロファイルを使い、Archive／Exportの過程で署名します。<br>証明書の秘密鍵やパスワードはGitHub Secretsなどに置き、YAMLやリポジトリへ直接書きません。<br>fastlane matchのような道具で管理する方法もあります。</p>
+<p><strong>よくある詰まり：</strong>証明書・プロファイルの期限切れ、Bundle IDやCapabilityの不一致、届け先ごとに必要な署名の取り違え。<br>だから届け先と署名は、CD設計の最初にセットで決めます。</p>
 </section>
 
 <h2>2. デプロイ大王の審査申請</h2>
@@ -104,9 +104,9 @@ button{font-size:16px;padding:10px 22px;border-radius:999px;border:2px solid var
 </svg></div>
 <p><button onclick="play('review')">もう一度、申請する</button></p>
 <section class="detail">
-<p><strong>非エンジニア向け：</strong>シーディは荷物を運ぶところまでが仕事です。「この内容で公開してよいか」を決めるのは人で、デプロイ大王が門の前で確認してから審査へ出します。</p>
-<p><strong>エンジニア向けメモ：</strong>App Store Connectでビルドを選び、スクリーンショットや説明文などのメタデータをそろえて審査へ提出します。提出操作自体はfastlane deliverなどで自動化もできますが、公開可否とリリースタイミングの判断は自動化の境界の外に置きます。</p>
-<p><strong>よくある詰まり：</strong>メタデータ卿がうるさくなる場所です。バージョン番号、リリースノート、プライバシー情報、審査用アカウントや連絡先の不足で差し戻されます。</p>
+<p><strong>非エンジニア向け：</strong>シーディは荷物を運ぶところまでが仕事です。<br>「この内容で公開してよいか」を決めるのは人で、デプロイ大王が門の前で確認してから審査へ出します。</p>
+<p><strong>エンジニア向けメモ：</strong>App Store Connectでビルドを選び、スクリーンショットや説明文などのメタデータをそろえて審査へ提出します。<br>提出操作自体はfastlane deliverなどで自動化もできますが、公開可否とリリースタイミングの判断は自動化の境界の外に置きます。</p>
+<p><strong>よくある詰まり：</strong>メタデータ卿がうるさくなる場所です。<br>バージョン番号、リリースノート、プライバシー情報、審査用アカウントや連絡先の不足で差し戻されます。</p>
 </section>
 </main>
 <script>
