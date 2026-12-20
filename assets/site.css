@@ -13,3 +13,12 @@ section,.item{border-color:var(--md-outline)!important}
 .tag.done,.tag.todo,.tag.later{background:var(--md-primary-container)!important;color:var(--md-on-primary-container)!important}
 a.item{text-decoration:none;color:inherit;display:flex}
 a.item:hover{border-color:var(--md-primary)!important;box-shadow:0 8px 24px rgba(2,132,199,.14)}
+
+/* Component patterns (Material roles only) */
+main{max-width:1000px;margin:auto;padding:28px 16px}
+section{background:#fff;border:1px solid var(--md-outline);border-radius:24px;padding:20px 24px;margin:18px 0}
+.item{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--md-outline);border-radius:16px;padding:14px 16px;margin:10px 0}
+.num{font-weight:800;color:var(--md-primary);min-width:34px}
+.item b{display:block}.item span{font-size:14px;line-height:1.6}
+.tag{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--md-primary-container);color:var(--md-on-primary-container)}
+strong{font-weight:800}
