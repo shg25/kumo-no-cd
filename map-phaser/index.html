@@ -1,12 +1,36 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雲のシーディ Phaserマップ試作</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;color:#334155;background:linear-gradient(#bfe8ff,#fff7e6);text-align:center}main{max-width:1000px;margin:auto;padding:24px 16px}#game{border-radius:24px;overflow:hidden;box-shadow:0 18px 45px rgba(80,130,180,.25)}canvas{display:block;width:100%!important;height:auto!important}p{line-height:1.7}</style>
+<style>body{margin:0;font-family:system-ui,sans-serif;color:#334155;background:linear-gradient(#bfe8ff,#fff7e6);text-align:center}main{max-width:1000px;margin:auto;padding:24px 16px}#game{border-radius:24px;overflow:hidden;box-shadow:0 18px 45px rgba(80,130,180,.25)}canvas{display:block;width:100%!important;height:auto!important}p{line-height:1.7}.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}.controls button{font:inherit;font-weight:700;border:2px solid #bfe3f5;background:#fff;color:#334155;border-radius:999px;padding:12px 22px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.controls button:active{background:#e8f4ff}.controls button:disabled{opacity:.45;cursor:default}#enter{background:#ffd6e7;border-color:#ffb6cf}.doors{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}.doors a{background:#fff;border:2px solid #bfe3f5;border-radius:999px;padding:8px 16px;color:#334155;text-decoration:none;font-weight:700}</style>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script></head><body><main>
 <h1>雲のシーディ マップ試作（Phaser）</h1>
-<p>左右キー／A・Dで移動、スペースでジャンプ。扉の前で↑キー／Wを押すと個別ページへ入ります。スマホは画面タップでも移動できます。</p>
+<p>左右キー／A・Dで移動、スペースで何度でもふわふわ多段ジャンプ。扉の前で↑キー／Wを押すと個別ページへ入ります。スマホ・タブレットは下のボタンでも操作できます。</p>
 <div id="game"></div>
+<div class="controls" aria-label="タッチ操作">
+<button id="btn-left" type="button">◀ 左へ</button>
+<button id="btn-jump" type="button">⤴ ジャンプ</button>
+<button id="btn-right" type="button">右へ ▶</button>
+<button id="enter" type="button" disabled>扉に入る</button>
+</div>
 <p id="hint">扉に近づいてみてください</p><p id="err" style="color:#b91c1c;font-weight:700"></p>
+<nav class="doors" aria-label="扉への直接リンク">
+<a href="../ios/08-trigger/">地上の集会場</a>
+<a href="../ios/06-macos-runner/">GitHubの雲 CI/CD</a>
+<a href="../ios/03-testflight/">TestFlight</a>
+<a href="../ios/01-appstore/">App Store</a>
+</nav>
+<script>
+window.__touch={left:false,right:false,jump:false,enter:false};
+[['btn-left','left'],['btn-right','right'],['btn-jump','jump'],['enter','enter']].forEach(([id,key])=>{
+ const el=document.getElementById(id);
+ const on=e=>{e.preventDefault();window.__touch[key]=true;};
+ const off=e=>{window.__touch[key]=false;};
+ el.addEventListener('pointerdown',on);
+ el.addEventListener('pointerup',off);
+ el.addEventListener('pointerleave',off);
+ el.addEventListener('pointercancel',off);
+});
+</script>
 </main><script>
-if(typeof Phaser==='undefined'){document.getElementById('err').textContent='Phaserの読み込みに失敗しました。ネットワーク環境でCDNがブロックされている可能性があります。GitHub Pages上では表示されるはずです。';}else{
+if(typeof Phaser==='undefined'){document.getElementById('err').textContent='ゲーム画面の読み込みに失敗しました。下の扉リンクから各ページへ直接入れます。';}else{
 const doors=[
  {x:260,label:'地上の集会場',url:'../ios/08-trigger/',color:0xffe9a8},
  {x:620,label:'GitHubの雲\nCI/CD',url:'../ios/06-macos-runner/',color:0xffd6e7},
@@ -58,14 +82,18 @@ class Scene extends Phaser.Scene{
     c.add([dg,t]); return {...d,obj:c};
   });
   // シーディ（描画してテクスチャ化）
-  const sg=this.make.graphics({x:0,y:0},false);
-  sg.fillStyle(0xffffff,1); sg.lineStyle(4,0xbfe3f5,1);
-  sg.fillEllipse(50,52,92,64); sg.fillEllipse(28,36,52,44); sg.fillEllipse(72,32,58,50);
-  sg.strokeEllipse(50,52,92,64);
-  sg.fillStyle(0x334155,1); sg.fillEllipse(42,48,8,12); sg.fillEllipse(66,48,8,12);
-  sg.fillStyle(0xffb6cf,1); sg.fillEllipse(24,60,18,10); sg.fillEllipse(80,60,18,10);
-  sg.generateTexture('seedy',100,90); sg.destroy();
-  this.player=this.physics.add.sprite(120,430,'seedy');
+  // シーディ: SVGの雲形パスをテクスチャ化（小さな手足つき、少し斜め前）
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="140" height="120" viewBox="-70 -60 140 120">
+   <ellipse cx="-24" cy="42" rx="16" ry="9" fill="#7cc7ff"/><ellipse cx="30" cy="42" rx="16" ry="9" fill="#7cc7ff"/>
+   <path d="M-58 22 Q-72 -10 -42 -16 Q-46 -48 -12 -44 Q4 -66 32 -48 Q62 -54 62 -18 Q84 2 62 22 Q34 42 -6 34 Q-44 42 -58 22 Z" fill="#ffffff" stroke="#bfe3f5" stroke-width="4"/>
+   <ellipse cx="-4" cy="-10" rx="5" ry="7" fill="#334155"/><ellipse cx="22" cy="-10" rx="5" ry="7" fill="#334155"/>
+   <path d="M4 6 Q12 14 22 6" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+   <ellipse cx="-24" cy="6" rx="10" ry="6" fill="#ffb6cf"/><ellipse cx="42" cy="6" rx="10" ry="6" fill="#ffb6cf"/>
+   <ellipse cx="-56" cy="18" rx="10" ry="7" fill="#ffffff" stroke="#bfe3f5" stroke-width="3"/>
+   <ellipse cx="60" cy="18" rx="10" ry="7" fill="#ffffff" stroke="#bfe3f5" stroke-width="3"/></svg>`;
+  this.textures.addBase64('seedy','data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))));
+  this.player=this.physics.add.sprite(120,430,'__DEFAULT');
+  this.textures.once('addtexture-seedy',()=>this.player.setTexture('seedy').setDisplaySize(112,96));
   this.player.setCollideWorldBounds(true); this.player.body.setSize(70,60);
   this.physics.add.collider(this.player,this.platforms);
   this.cameras.main.setBounds(0,0,W,H); this.cameras.main.startFollow(this.player,true,.08,.08);
@@ -78,15 +106,22 @@ class Scene extends Phaser.Scene{
  }
  update(){
   const p=this.player; let vx=0;
-  if(this.cursors.left.isDown||this.keys.A.isDown)vx=-260;
-  if(this.cursors.right.isDown||this.keys.D.isDown)vx=260;
+  if(this.cursors.left.isDown||this.keys.A.isDown||window.__touch.left)vx=-260;
+  if(this.cursors.right.isDown||this.keys.D.isDown||window.__touch.right)vx=260;
   if(this.touchX!=null){vx=this.touchX>p.x+20?260:this.touchX<p.x-20?-260:0;}
   p.setVelocityX(vx);
   if(vx!==0)p.setFlipX(vx<0);
-  if((this.cursors.space.isDown||this.keys.SPACE.isDown)&&p.body.touching.down)p.setVelocityY(-520);
+  const jumpDown=this.cursors.space.isDown||this.keys.SPACE.isDown||window.__touch.jump;
+  if(jumpDown&&!this.jumpHeld){p.setVelocityY(p.body.touching.down?-520:-430); this.tweens.add({targets:p,scaleX:1.12,scaleY:.88,duration:110,yoyo:true});}
+  this.jumpHeld=jumpDown;
+  if(!p.body.touching.down&&p.body.velocity.y>180)p.setVelocityY(180); // ふわふわ落下
   const near=this.doorObjs.find(d=>Math.abs(d.x-p.x)<80);
-  document.getElementById('hint').textContent=near?`「${near.label.replace('\n',' ')}」の前です。↑キー／Wで入ります`:'扉に近づいてみてください';
-  if(near&&(Phaser.Input.Keyboard.JustDown(this.cursors.up)||Phaser.Input.Keyboard.JustDown(this.keys.W))){
+  const enterBtn=document.getElementById('enter');
+  enterBtn.disabled=!near;
+  enterBtn.textContent=near?`「${near.label.replace('\n',' ')}」に入る`:'扉に入る';
+  document.getElementById('hint').textContent=near?`「${near.label.replace('\n',' ')}」の前です。↑キー／W、または「入る」ボタンで進みます`:'扉に近づいてみてください';
+  if(near&&(Phaser.Input.Keyboard.JustDown(this.cursors.up)||Phaser.Input.Keyboard.JustDown(this.keys.W)||window.__touch.enter)){
+    window.__touch.enter=false;
     location.href=near.url;
   }
  }
