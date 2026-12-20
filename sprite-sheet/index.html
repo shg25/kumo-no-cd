@@ -14,7 +14,7 @@ pre{overflow:auto;padding:16px;border:1px solid #999;border-radius:12px;line-hei
 <h1>SVG風スプライトシート試作</h1>
 <p><strong>スプライトシートは入れ物の形式</strong>で、中身はドット絵でなくても大丈夫です。</p>
 <p>下の1枚絵は、今のシーディのSVGパスをコマごとに少し変えて横に並べたものです。</p>
-<p>Phaserはこれを <strong>140×120px のコマが8つ</strong>として切り分け、順番に表示します。</p>
+<p>Phaserはこれを <strong>96×96px のコマが8つ（idle／move／jump）</strong>として切り分け、順番に表示します。</p>
 
 <h2>1. シートそのもの（8コマ）</h2>
 <img id="sheet" alt="シーディの8コマのスプライトシート">
@@ -24,24 +24,24 @@ pre{overflow:auto;padding:16px;border:1px solid #999;border-radius:12px;line-hei
 <p>ボタンを押すとアニメーションが切り替わります。</p>
 <div class="scene" id="game"></div>
 <button data-anim="idle">停止（0→1）</button>
-<button data-anim="float">ふわふわ移動（2→0→3→1）</button>
-<button data-anim="carry">運搬（4→0）</button>
+<button data-anim="move">ふわふわ移動（2→0→3→1）</button>
+<button data-anim="move">運搬（4→0）</button>
 <button data-anim="jump">ジャンプ（5→6→7）</button>
 <p id="state">いま：停止</p>
 
 <h2>3. 設定はこれだけ</h2>
 <pre>// 画像ファイルとして置く場合（PNG書き出しでも同じ）
 this.load.spritesheet('seedy', 'seedy-sheet.png', {
-  frameWidth: 140,   // 1コマの幅
-  frameHeight: 120   // 1コマの高さ
+  frameWidth: 96,   // 1コマの幅
+  frameHeight: 96   // 1コマの高さ
 });
 
 this.anims.create({ key:'idle',  frames:this.anims.generateFrameNumbers('seedy',{frames:[0,1]}), frameRate:2, repeat:-1 });
-this.anims.create({ key:'float', frames:this.anims.generateFrameNumbers('seedy',{frames:[2,0,3,1]}), frameRate:6, repeat:-1 });
+this.anims.create({ key:'move', frames:this.anims.generateFrameNumbers('seedy',{frames:[2,0,3,1]}), frameRate:6, repeat:-1 });
 this.anims.create({ key:'jump',  frames:this.anims.generateFrameNumbers('seedy',{frames:[5,6,7]}), frameRate:5, repeat:0 });
 
 const seedy = this.add.sprite(480, 470, 'seedy')
-  .setDisplaySize(168, 144)  // 表示サイズ（元の比率のまま）
+  .setDisplaySize(96, 96)  // 表示サイズ（元の比率のまま）
   .setOrigin(0.5, 1);        // 足元を基準にすると地面に合わせやすい
 seedy.play('idle');</pre>
 <p>ドット絵風にしたい場合だけ <strong>pixelArt: true</strong> を付けます。</p>
@@ -58,7 +58,7 @@ function frame(o){
   const box = o.carry
     ? '<rect x="-34" y="-78" width="68" height="34" rx="6" fill="#f4c97a" stroke="#c9a06a" stroke-width="4"/><path d="M0 -78 V-44" stroke="#c9a06a" stroke-width="4"/>'
     : '';
-  return `<g transform="translate(${o.x+70},${60+(o.dy||0)}) scale(${o.sx||1},${o.sy||1}) rotate(${o.rot||0})">
+  return `<g transform="translate(${o.x+48},${52+(o.dy||0)}) scale(${(o.sx||1)*0.62},${(o.sy||1)*0.62}) rotate(${o.rot||0})">
    <ellipse cx="-24" cy="42" rx="16" ry="9" fill="#7cc7ff"/><ellipse cx="30" cy="42" rx="16" ry="9" fill="#7cc7ff"/>
    <path d="M-58 22 Q-72 -10 -42 -16 Q-46 -48 -12 -44 Q4 -66 32 -48 Q62 -54 62 -18 Q84 2 62 22 Q34 42 -6 34 Q-44 42 -58 22 Z" fill="#ffffff" stroke="#bfe3f5" stroke-width="4"/>
    ${box}${eye}
@@ -77,8 +77,8 @@ const frames=[
   {dy:-2,arm:8,rot:2},                 // 6 落下
   {sy:.82,sx:1.12,dy:9,blink:true},    // 7 着地（横に潰れる）
 ];
-const sheetSvg=`<svg xmlns="http://www.w3.org/2000/svg" width="${140*8}" height="120" viewBox="0 0 ${140*8} 120">`
-  + frames.map((f,i)=>frame({...f,x:i*140})).join('') + '</svg>';
+const sheetSvg=`<svg xmlns="http://www.w3.org/2000/svg" width="${96*8}" height="96" viewBox="0 0 ${96*8} 96">`
+  + frames.map((f,i)=>frame({...f,x:i*96})).join('') + '</svg>';
 const sheetUrl='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(sheetSvg)));
 document.getElementById('sheet').src=sheetUrl;
 
@@ -90,13 +90,13 @@ img.onload=()=>{
       const g=this.add.graphics();
       g.fillStyle(0xbfe9ff,1); g.fillRect(0,0,960,540);   // 背景：水色ベタ塗り
       g.fillStyle(0xffffff,1); g.fillRect(0,470,960,70);  // 地面：白ベタ塗り・直線
-      this.textures.addSpriteSheet('seedy',img,{frameWidth:140,frameHeight:120});
-      const defs={idle:[0,1],float:[2,0,3,1],carry:[4,0],jump:[5,6,7]};
-      const rates={idle:2,float:6,carry:3,jump:5};
+      this.textures.addSpriteSheet('seedy',img,{frameWidth:96,frameHeight:96});
+      const defs={idle:[0,1],move:[2,0,3,1],jump:[5,6,7]};
+      const rates={idle:2,move:6,jump:5};
       for(const k in defs) this.anims.create({key:k,
         frames:this.anims.generateFrameNumbers('seedy',{frames:defs[k]}),
         frameRate:rates[k],repeat:k==='jump'?0:-1});
-      this.seedy=this.add.sprite(480,470,'seedy').setDisplaySize(168,144).setOrigin(.5,1);
+      this.seedy=this.add.sprite(480,470,'seedy').setDisplaySize(96,96).setOrigin(.5,1);
       this.seedy.play('idle');
       window.__play=k=>{
         this.seedy.play(k);
@@ -110,7 +110,7 @@ img.onload=()=>{
 };
 img.src=sheetUrl;
 
-const names={idle:'停止',float:'ふわふわ移動',carry:'運搬',jump:'ジャンプ'};
+const names={idle:'停止',move:'移動',jump:'ジャンプ'};
 document.querySelectorAll('button[data-anim]').forEach(b=>b.addEventListener('click',()=>{
   document.getElementById('state').textContent='いま：'+names[b.dataset.anim];
   if(window.__play) window.__play(b.dataset.anim);
