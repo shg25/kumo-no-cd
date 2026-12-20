@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雲のシーディ 空色×フォント比較</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Zen+Maru+Gothic:wght@400;700;900&family=Kosugi+Maru&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* seed: 空色 #38BDF8 を起点にした Material 3 風トーン（試作用の近似値） */
+  --seed:#38bdf8;
+  --primary:#00658f; --on-primary:#fff;
+  --primary-container:#c9e7ff; --on-primary-container:#001e2f;
+  --secondary:#4c616c; --on-secondary:#fff;
+  --secondary-container:#cfe6f1; --on-secondary-container:#071e27;
+  --tertiary:#5d5a7d; --tertiary-container:#e3dfff; --on-tertiary-container:#191a2c;
+  --surface:#f7f9fc; --surface-container:#edf2f6; --on-surface:#191c1e;
+  --on-surface-variant:#41484d; --outline:#71787e;
+  --font:'Noto Sans JP',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--surface);color:var(--on-surface)}
+header{background:var(--primary-container);color:var(--on-primary-container);padding:14px 20px;display:flex;align-items:center;gap:12px}
+.logo{font-weight:900;font-size:20px;letter-spacing:.02em}
+.chip{margin-left:auto;background:var(--surface);border:1px solid var(--outline);border-radius:999px;padding:4px 12px;font-size:13px}
+main{max-width:960px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:32px;font-weight:900;line-height:1.35;margin:8px 0}
+.lead{color:var(--on-surface-variant);line-height:1.8}
+.switcher{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.switcher button{font-family:inherit;font-size:15px;border:1px solid var(--outline);background:var(--surface);color:var(--on-surface);border-radius:999px;padding:9px 16px;cursor:pointer}
+.switcher button[aria-pressed="true"]{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent;font-weight:700}
+.note{font-size:14px;color:var(--on-surface-variant);line-height:1.7}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.btn{font-family:inherit;font-size:16px;font-weight:700;border-radius:999px;padding:12px 24px;cursor:pointer;border:0}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.btn-outlined{background:transparent;color:var(--primary);border:1px solid var(--outline)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:8px}
+.card{background:var(--surface-container);border-radius:16px;padding:20px}
+.card h2{font-size:20px;font-weight:900;margin:0 0 8px}
+.card p{color:var(--on-surface-variant);line-height:1.75;margin:0 0 14px}
+.tag{display:inline-block;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;margin-bottom:12px}
+.tag-p{background:var(--primary-container);color:var(--on-primary-container)}
+.tag-s{background:var(--secondary-container);color:var(--on-secondary-container)}
+.tag-t{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.sample{margin-top:28px;background:#fff;border:1px solid #dbe4ea;border-radius:16px;padding:20px;line-height:1.9}
+.sample .big{font-size:26px;font-weight:900}
+.sample .nums{font-size:18px}
+.palette{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.swatch{border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">☁ 雲のシーディ</div>
+  <div class="chip">seed: 空色 #38BDF8</div>
+</header>
+<main>
+  <h1>アプリを、雲から雲へ届ける物語</h1>
+  <p class="lead">空色をseed colorにして、Primary／Secondary／Tertiaryを役割で使い分けた試作です。フォントは下のボタンで切り替えて、同じ文章で見比べられます。どのフォントを選んでも、読み込めない環境ではNoto Sans JPにフォールバックします。</p>
+
+  <div class="switcher" role="group" aria-label="フォント切り替え">
+    <button data-font="'Noto Sans JP',sans-serif" data-note="Noto Sans JP：標準的で読みやすい。太さも400〜900まで揃うので、見出しと本文を1フォントで完結できます。" aria-pressed="true">Noto Sans JP</button>
+    <button data-font="'M PLUS Rounded 1c','Noto Sans JP',sans-serif" data-note="M PLUS Rounded 1c：丸みがあって雲の雰囲気に合います。太さは400/700/800。本文の長文でも比較的読みやすい丸ゴシックです。" aria-pressed="false">M PLUS Rounded 1c</button>
+    <button data-font="'Zen Maru Gothic','Noto Sans JP',sans-serif" data-note="Zen Maru Gothic：ゲームっぽさが一番出ます。太さは400/700/900。見出し向きで、本文が長くなると少し疲れるかもしれません。" aria-pressed="false">Zen Maru Gothic</button>
+    <button data-font="'Kosugi Maru','Noto Sans JP',sans-serif" data-note="Kosugi Maru：やわらかい印象ですが太さが400のみ。見出しの太字はブラウザの疑似ボールドになるため、1フォント統一には少し不利です。" aria-pressed="false">Kosugi Maru</button>
+  </div>
+  <p class="note" id="note">Noto Sans JP：標準的で読みやすい。太さも400〜900まで揃うので、見出しと本文を1フォントで完結できます。</p>
+
+  <div class="btns">
+    <button class="btn btn-filled">全体マップへ</button>
+    <button class="btn btn-tonal">作業リスト</button>
+    <button class="btn btn-outlined">iOS編を見る</button>
+  </div>
+
+  <section class="grid">
+    <article class="card"><span class="tag tag-p">Primary</span><h2>地上の集会場</h2><p>要件定義、コーディング、運用判断。コードをpushして、雲の上へ投げる場所です。</p></article>
+    <article class="card"><span class="tag tag-s">Secondary</span><h2>GitHubの雲</h2><p>CIとCDが同居する雲。署名やfastlaneは、CDの中の道具として働きます。</p></article>
+    <article class="card"><span class="tag tag-t">Tertiary</span><h2>ストアの諸雲</h2><p>App StoreとGoogle Play。管理する場所と、人が集まる場所が並んでいます。</p></article>
+  </section>
+
+  <section class="sample">
+    <div class="big">シーディが.ipaを背負って、TestFlightへお届けします</div>
+    <p>CDはプロジェクトの序盤に通しておくと、後から慌てません。まずは小さく、でも本番と同じ道を一度通すことが大切です。</p>
+    <p class="nums">0123456789　iOS / Android　v1.2.3　2026-12-20</p>
+    <div class="palette">
+      <span class="swatch" style="background:var(--primary);color:var(--on-primary)">Primary</span>
+      <span class="swatch" style="background:var(--primary-container);color:var(--on-primary-container)">Primary Container</span>
+      <span class="swatch" style="background:var(--secondary-container);color:var(--on-secondary-container)">Secondary Container</span>
+      <span class="swatch" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">Tertiary Container</span>
+      <span class="swatch" style="background:var(--seed);color:#00344d">Seed 空色</span>
+    </div>
+    <p class="note">色は空色 #38BDF8 を起点にした試作用の近似トーンです。正式採用時は Material Theme Builder で生成した値に差し替える想定です。</p>
+  </section>
+</main>
+<script>
+const note=document.getElementById('note');
+document.querySelectorAll('.switcher button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.documentElement.style.setProperty('--font',b.dataset.font);
+    note.textContent=b.dataset.note;
+    document.querySelectorAll('.switcher button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  });
+});
+</script>
+</body>
+</html>
