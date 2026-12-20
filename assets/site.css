@@ -22,3 +22,10 @@ section{background:#fff;border:1px solid var(--md-outline);border-radius:24px;pa
 .item b{display:block}.item span{font-size:14px;line-height:1.6}
 .tag{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--md-primary-container);color:var(--md-on-primary-container)}
 strong{font-weight:800}
+/* Scene (character animation / Phaser) common layout */
+.scene{aspect-ratio:16/9;max-height:540px;width:100%;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--md-outline)}
+.scene canvas,.scene svg{width:100%;height:100%;display:block}
+.scene-wrap{display:grid;gap:12px}
+.scene-help{font-size:14px;line-height:1.7}
+.scene{background:#bfe8ff}
+.controls,.doors{justify-content:flex-start}
