@@ -100,6 +100,9 @@ class Scene extends Phaser.Scene{
   this.physics.world.setBounds(0,0,W,H);
   this.cursors=this.input.keyboard.createCursorKeys();
   this.keys=this.input.keyboard.addKeys('A,D,W,SPACE');
+  this.input.keyboard.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
+  this.jumpQueued=false;
+  this.input.keyboard.on('keydown-SPACE',()=>{this.jumpQueued=true;});
   this.input.on('pointerdown',p=>{this.touchX=p.worldX;});
   this.input.on('pointerup',()=>{this.touchX=null;});
   this.bob=this.tweens.add({targets:this.player,scaleY:.94,duration:260,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
@@ -111,8 +114,8 @@ class Scene extends Phaser.Scene{
   if(this.touchX!=null){vx=this.touchX>p.x+20?260:this.touchX<p.x-20?-260:0;}
   p.setVelocityX(vx);
   if(vx!==0)p.setFlipX(vx<0);
-  const jumpDown=this.cursors.space.isDown||this.keys.SPACE.isDown||window.__touch.jump;
-  if(jumpDown&&!this.jumpHeld){p.setVelocityY(p.body.touching.down?-520:-430); this.tweens.add({targets:p,scaleX:1.12,scaleY:.88,duration:110,yoyo:true});}
+  const jumpDown=window.__touch.jump;
+  if(this.jumpQueued||(jumpDown&&!this.jumpHeld)){this.jumpQueued=false;p.setVelocityY(p.body.touching.down?-520:-450);}
   this.jumpHeld=jumpDown;
   if(!p.body.touching.down&&p.body.velocity.y>180)p.setVelocityY(180); // ふわふわ落下
   const near=this.doorObjs.find(d=>Math.abs(d.x-p.x)<80);
