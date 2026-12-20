@@ -1,0 +1,118 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雲のシーディ SVG風スプライトシート試作</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+<style>
+body{font-family:"M PLUS Rounded 1c",sans-serif;margin:0;padding:20px;line-height:1.7}
+main{max-width:960px}
+.scene{aspect-ratio:16/9;max-height:540px;background:#bfe9ff;position:relative;overflow:hidden}
+.scene canvas{width:100%!important;height:100%!important;display:block}
+button{font:inherit;padding:8px 16px;margin:12px 8px 0 0;border-radius:999px;cursor:pointer}
+#sheet{width:100%;display:block;background:#bfe9ff}
+.labels{display:grid;grid-template-columns:repeat(8,1fr);font-size:13px;text-align:left}
+pre{overflow:auto;padding:16px;border:1px solid #999;border-radius:12px;line-height:1.5}
+</style></head><body><main>
+<h1>SVG風スプライトシート試作</h1>
+<p><strong>スプライトシートは入れ物の形式</strong>で、中身はドット絵でなくても大丈夫です。</p>
+<p>下の1枚絵は、今のシーディのSVGパスをコマごとに少し変えて横に並べたものです。</p>
+<p>Phaserはこれを <strong>140×120px のコマが8つ</strong>として切り分け、順番に表示します。</p>
+
+<h2>1. シートそのもの（8コマ）</h2>
+<img id="sheet" alt="シーディの8コマのスプライトシート">
+<div class="labels"><span>0 停止</span><span>1 瞬き</span><span>2 浮上</span><span>3 下降</span><span>4 運搬</span><span>5 ジャンプ</span><span>6 落下</span><span>7 着地</span></div>
+
+<h2>2. Phaserで再生（シーン 16:9）</h2>
+<p>ボタンを押すとアニメーションが切り替わります。</p>
+<div class="scene" id="game"></div>
+<button data-anim="idle">停止（0→1）</button>
+<button data-anim="float">ふわふわ移動（2→0→3→1）</button>
+<button data-anim="carry">運搬（4→0）</button>
+<button data-anim="jump">ジャンプ（5→6→7）</button>
+<p id="state">いま：停止</p>
+
+<h2>3. 設定はこれだけ</h2>
+<pre>// 画像ファイルとして置く場合（PNG書き出しでも同じ）
+this.load.spritesheet('seedy', 'seedy-sheet.png', {
+  frameWidth: 140,   // 1コマの幅
+  frameHeight: 120   // 1コマの高さ
+});
+
+this.anims.create({ key:'idle',  frames:this.anims.generateFrameNumbers('seedy',{frames:[0,1]}), frameRate:2, repeat:-1 });
+this.anims.create({ key:'float', frames:this.anims.generateFrameNumbers('seedy',{frames:[2,0,3,1]}), frameRate:6, repeat:-1 });
+this.anims.create({ key:'jump',  frames:this.anims.generateFrameNumbers('seedy',{frames:[5,6,7]}), frameRate:5, repeat:0 });
+
+const seedy = this.add.sprite(480, 470, 'seedy')
+  .setDisplaySize(168, 144)  // 表示サイズ（元の比率のまま）
+  .setOrigin(0.5, 1);        // 足元を基準にすると地面に合わせやすい
+seedy.play('idle');</pre>
+<p>ドット絵風にしたい場合だけ <strong>pixelArt: true</strong> を付けます。</p>
+<p>付けなければ、今の滑らかなSVGタッチのまま拡大・縮小されます。</p>
+<p>作り方の案：SVGで各コマを描く → PNGに書き出して横に並べる → 上の設定で読み込む。</p>
+<p>この試作では、シートをページ内でSVGから生成して、そのままPhaserに渡しています。</p>
+</main>
+<script>
+// --- 1コマ分のシーディ（全体マップと同じ雲形パスを、コマごとに少し変える） ---
+function frame(o){
+  const eye = o.blink
+    ? '<path d="M-10 -10 H2 M16 -10 H28" stroke="#334155" stroke-width="4" stroke-linecap="round"/>'
+    : '<ellipse cx="-4" cy="-10" rx="5" ry="7" fill="#334155"/><ellipse cx="22" cy="-10" rx="5" ry="7" fill="#334155"/>';
+  const box = o.carry
+    ? '<rect x="-34" y="-78" width="68" height="34" rx="6" fill="#f4c97a" stroke="#c9a06a" stroke-width="4"/><path d="M0 -78 V-44" stroke="#c9a06a" stroke-width="4"/>'
+    : '';
+  return `<g transform="translate(${o.x+70},${60+(o.dy||0)}) scale(${o.sx||1},${o.sy||1}) rotate(${o.rot||0})">
+   <ellipse cx="-24" cy="42" rx="16" ry="9" fill="#7cc7ff"/><ellipse cx="30" cy="42" rx="16" ry="9" fill="#7cc7ff"/>
+   <path d="M-58 22 Q-72 -10 -42 -16 Q-46 -48 -12 -44 Q4 -66 32 -48 Q62 -54 62 -18 Q84 2 62 22 Q34 42 -6 34 Q-44 42 -58 22 Z" fill="#ffffff" stroke="#bfe3f5" stroke-width="4"/>
+   ${box}${eye}
+   <path d="M4 6 Q12 14 22 6" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+   <ellipse cx="-24" cy="6" rx="10" ry="6" fill="#ffb6cf"/><ellipse cx="42" cy="6" rx="10" ry="6" fill="#ffb6cf"/>
+   <ellipse cx="${-56+(o.arm||0)}" cy="${18-(o.arm||0)}" rx="10" ry="7" fill="#ffffff" stroke="#bfe3f5" stroke-width="3"/>
+   <ellipse cx="${60-(o.arm||0)}" cy="${18-(o.arm||0)}" rx="10" ry="7" fill="#ffffff" stroke="#bfe3f5" stroke-width="3"/></g>`;
+}
+const frames=[
+  {},                                  // 0 停止
+  {blink:true,sy:.94,dy:3},            // 1 瞬き＋少し潰れる
+  {dy:-8,arm:10,rot:-3},               // 2 浮上（手が上がる）
+  {dy:6,arm:-4,rot:3},                 // 3 下降
+  {carry:true,sy:.92,dy:4},            // 4 運搬（荷物で少し沈む）
+  {sy:1.1,sx:.92,dy:-6,arm:14},        // 5 ジャンプ（縦に伸びる）
+  {dy:-2,arm:8,rot:2},                 // 6 落下
+  {sy:.82,sx:1.12,dy:9,blink:true},    // 7 着地（横に潰れる）
+];
+const sheetSvg=`<svg xmlns="http://www.w3.org/2000/svg" width="${140*8}" height="120" viewBox="0 0 ${140*8} 120">`
+  + frames.map((f,i)=>frame({...f,x:i*140})).join('') + '</svg>';
+const sheetUrl='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(sheetSvg)));
+document.getElementById('sheet').src=sheetUrl;
+
+// --- Phaser：生成したシートをスプライトシートとして登録して再生 ---
+const img=new Image();
+img.onload=()=>{
+  class Scene extends Phaser.Scene{
+    create(){
+      const g=this.add.graphics();
+      g.fillStyle(0xbfe9ff,1); g.fillRect(0,0,960,540);   // 背景：水色ベタ塗り
+      g.fillStyle(0xffffff,1); g.fillRect(0,470,960,70);  // 地面：白ベタ塗り・直線
+      this.textures.addSpriteSheet('seedy',img,{frameWidth:140,frameHeight:120});
+      const defs={idle:[0,1],float:[2,0,3,1],carry:[4,0],jump:[5,6,7]};
+      const rates={idle:2,float:6,carry:3,jump:5};
+      for(const k in defs) this.anims.create({key:k,
+        frames:this.anims.generateFrameNumbers('seedy',{frames:defs[k]}),
+        frameRate:rates[k],repeat:k==='jump'?0:-1});
+      this.seedy=this.add.sprite(480,470,'seedy').setDisplaySize(168,144).setOrigin(.5,1);
+      this.seedy.play('idle');
+      window.__play=k=>{
+        this.seedy.play(k);
+        if(k==='jump') this.tweens.add({targets:this.seedy,y:330,duration:300,yoyo:true,ease:'Sine.easeOut',
+          onComplete:()=>this.seedy.play('idle')});
+      };
+    }
+  }
+  new Phaser.Game({type:Phaser.AUTO,width:960,height:540,parent:'game',scene:Scene,
+    scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}});
+};
+img.src=sheetUrl;
+
+const names={idle:'停止',float:'ふわふわ移動',carry:'運搬',jump:'ジャンプ'};
+document.querySelectorAll('button[data-anim]').forEach(b=>b.addEventListener('click',()=>{
+  document.getElementById('state').textContent='いま：'+names[b.dataset.anim];
+  if(window.__play) window.__play(b.dataset.anim);
+}));
+</script></body></html>
