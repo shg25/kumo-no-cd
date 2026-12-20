@@ -42,32 +42,17 @@ class Scene extends Phaser.Scene{
   const W=1600,H=540;
   // 背景グラデーション＋遠景の雲（パララックス）
   const g=this.add.graphics();
-  g.fillGradientStyle(0xa9e0ff,0xa9e0ff,0xfff3d6,0xfff3d6,1); g.fillRect(0,0,W,H);
-  this.bgClouds=[];
-  for(let i=0;i<14;i++){
-    const c=this.add.container(Phaser.Math.Between(0,W),Phaser.Math.Between(40,220));
-    const cg=this.add.graphics(); cg.fillStyle(0xffffff,.85);
-    cg.fillEllipse(0,10,130,44); cg.fillEllipse(-42,0,76,50); cg.fillEllipse(42,-4,86,58);
-    c.add(cg); c.setScrollFactor(.45); c.setScale(Phaser.Math.FloatBetween(.6,1.2));
-    this.bgClouds.push(c);
-  }
-  // 星
-  for(let i=0;i<40;i++){const s=this.add.star(Phaser.Math.Between(0,W),Phaser.Math.Between(20,260),5,3,7,0xfff3a6,.9);s.setScrollFactor(.6);}
+  g.fillStyle(0xbfe8ff,1); g.fillRect(0,0,W,H);
   // 足場の雲（書き込み）
   this.platforms=this.physics.add.staticGroup();
   const ground=this.add.graphics();
-  for(let x=0;x<W;x+=80){
-    ground.fillStyle(0xffffff,1); ground.fillEllipse(x+40,505,150,70);
-    ground.fillStyle(0xe8f4ff,1); ground.fillEllipse(x+20,522,110,44);
-    ground.lineStyle(3,0xbfe3f5,1); ground.strokeEllipse(x+40,505,150,70);
-  }
+  ground.fillStyle(0xffffff,1); ground.fillRect(0,470,W,70);
   const floor=this.add.rectangle(W/2,530,W,60,0xffffff,0);
   this.physics.add.existing(floor,true); this.platforms.add(floor);
   // 浮島の足場
   [[430,380],[800,340],[1160,380]].forEach(([x,y])=>{
     const ig=this.add.graphics(); ig.fillStyle(0xffffff,1);
-    ig.fillEllipse(x,y,190,52); ig.fillEllipse(x-55,y-16,100,46); ig.fillEllipse(x+55,y-20,110,52);
-    ig.lineStyle(3,0xbfe3f5,1); ig.strokeEllipse(x,y,190,52);
+    ig.fillRect(x-95,y-12,190,24);
     const p=this.add.rectangle(x,y+8,180,24,0xffffff,0); this.physics.add.existing(p,true); this.platforms.add(p);
   });
   // 扉
