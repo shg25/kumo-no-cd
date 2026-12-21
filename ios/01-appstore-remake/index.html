@@ -1,0 +1,110 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App Storeで公開される</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap");
+:root{--md-primary:#0284c7;--md-on-primary:#fff;--md-primary-container:#e0f2fe;--md-on-primary-container:#082f49;--md-surface:#f8fafc;--md-on-surface:#1e293b;--md-outline:#bae6fd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;background:linear-gradient(#e0f2fe,#f8fafc);color:var(--md-on-surface);text-align:left}
+.site-nav{position:sticky;top:0;z-index:10;display:flex;gap:8px;align-items:center;padding:10px 16px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--md-outline)}
+.site-nav a{text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.site-nav a.home{background:var(--md-primary);color:var(--md-on-primary)}
+main{max-width:1000px;margin:auto;padding:28px 16px}
+h1{font-size:40px;margin:0 0 12px}
+h1 span{color:var(--md-primary)}
+.lead{line-height:1.8;margin:0 0 18px}
+section{background:#fff;border:1px solid var(--md-outline);border-radius:24px;padding:20px 24px;margin:18px 0;line-height:1.8}
+section h2{margin-top:0}
+strong{font-weight:800}
+.controls{text-align:left;margin:12px 0 0}
+.controls button{font:inherit;font-weight:800;padding:10px 22px;border:2px solid var(--md-primary);border-radius:999px;background:#fff;color:var(--md-primary);cursor:pointer}
+/* シーン共通: 16:9固定、水色ベタ塗り背景、地面はベタ塗り直線（雲の上は白、地上は緑） */
+.scene{aspect-ratio:16/9;max-height:540px;width:100%;border-radius:24px;overflow:hidden;background:#bfe8ff;border:1px solid var(--md-outline)}
+.scene svg{width:100%;height:100%;display:block}
+/* キャラクター（立ち姿・歩行版・ジャンプ版）で決めたアニメーション */
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.idle-bob{animation:idle-bob .48s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+@keyframes idle-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.walk-body{transform-box:fill-box;transform-origin:50% 100%;animation:walk-sway .48s ease-in-out infinite;animation-delay:var(--walk-delay,0s)}
+.walk-foot-l{transform-box:fill-box;transform-origin:center;animation:walk-foot-l .48s ease-in-out infinite;animation-delay:var(--walk-delay,0s)}
+.walk-foot-r{transform-box:fill-box;transform-origin:center;animation:walk-foot-r .48s ease-in-out infinite;animation-delay:var(--walk-delay,0s)}
+@keyframes walk-sway{0%{transform:rotate(-6deg) translateY(0)}25%{transform:rotate(0deg) translateY(-6px)}50%{transform:rotate(6deg) translateY(0)}75%{transform:rotate(0deg) translateY(-6px)}100%{transform:rotate(-6deg) translateY(0)}}
+@keyframes walk-foot-l{0%{transform:translate(6px,-5px)}25%{transform:translate(2px,0)}50%{transform:translate(-6px,0)}75%{transform:translate(-1px,-3px)}100%{transform:translate(6px,-5px)}}
+@keyframes walk-foot-r{0%{transform:translate(-6px,0)}25%{transform:translate(-1px,-3px)}50%{transform:translate(6px,-5px)}75%{transform:translate(2px,0)}100%{transform:translate(-6px,0)}}
+.walk-hand-l{transform-box:fill-box;transform-origin:85% 30%;animation:walk-hand-l .48s ease-in-out infinite;animation-delay:var(--walk-delay,0s)}
+.walk-hand-r{transform-box:fill-box;transform-origin:15% 30%;animation:walk-hand-r .48s ease-in-out infinite;animation-delay:var(--walk-delay,0s)}
+@keyframes walk-hand-l{0%{transform:rotate(18deg) translateY(-2px)}50%{transform:rotate(-14deg) translateY(2px)}100%{transform:rotate(18deg) translateY(-2px)}}
+@keyframes walk-hand-r{0%{transform:rotate(-18deg) translateY(2px)}50%{transform:rotate(14deg) translateY(-2px)}100%{transform:rotate(-18deg) translateY(2px)}}
+.jump{transform-box:fill-box;transform-origin:50% 100%;animation:jump 1.4s ease-in-out infinite;animation-delay:var(--jump-delay,0s)}
+@keyframes jump{0%,12%{transform:translateY(0) scale(1,1)}26%{transform:translateY(3px) scale(1.08,.84)}38%{transform:translateY(-34px) scale(.94,1.08)}54%{transform:translateY(-92px) scale(1,1)}68%{transform:translateY(-52px) scale(.97,1.04)}80%{transform:translateY(0) scale(1,1)}88%{transform:translateY(3px) scale(1.09,.83)}100%{transform:translateY(0) scale(1,1)}}
+.jump-hand-l{transform-box:fill-box;transform-origin:85% 30%;animation:jump-hand-l 1.4s ease-in-out infinite;animation-delay:var(--jump-delay,0s)}
+.jump-hand-r{transform-box:fill-box;transform-origin:15% 30%;animation:jump-hand-r 1.4s ease-in-out infinite;animation-delay:var(--jump-delay,0s)}
+@keyframes jump-hand-l{0%,12%{transform:rotate(-28deg)}26%{transform:rotate(-38deg) translateY(2px)}38%{transform:rotate(24deg) translate(-3px,-6px)}54%{transform:rotate(28deg) translate(-3px,-7px)}68%{transform:rotate(12deg) translate(-2px,-4px)}80%{transform:rotate(-18deg)}88%{transform:rotate(-8deg) translateY(3px)}100%{transform:rotate(-28deg)}}
+@keyframes jump-hand-r{0%,12%{transform:rotate(28deg)}26%{transform:rotate(38deg) translateY(2px)}38%{transform:rotate(-24deg) translate(3px,-6px)}54%{transform:rotate(-28deg) translate(3px,-7px)}68%{transform:rotate(-12deg) translate(2px,-4px)}80%{transform:rotate(18deg)}88%{transform:rotate(8deg) translateY(3px)}100%{transform:rotate(28deg)}}
+.jump-foot-l,.jump-foot-r{transform-box:fill-box;transform-origin:center;animation:jump-foot 1.4s ease-in-out infinite;animation-delay:var(--jump-delay,0s)}
+@keyframes jump-foot{0%,12%{transform:translate(0,0)}26%{transform:translate(-2px,0)}38%{transform:translate(7px,3px) scale(1.06)}54%{transform:translate(8px,4px) scale(1.08)}68%{transform:translate(5px,2px) scale(1.04)}80%{transform:translate(0,0)}88%{transform:translate(2px,0) scale(1.05,.95)}100%{transform:translate(0,0)}}
+.seedy-float{transform-box:fill-box;transform-origin:50% 100%;animation:seedy-float 2.8s ease-in-out infinite}
+@keyframes seedy-float{0%{transform:translateY(0) rotate(0deg)}12%{transform:translateY(-4px) rotate(0deg)}24%,38%{transform:translateY(0) rotate(0deg)}58%{transform:translateY(-38px) rotate(-2deg)}68%{transform:translateY(-42px) rotate(0deg)}88%{transform:translateY(-4px) rotate(1deg)}94%{transform:translateY(0) scale(1.03,.97)}100%{transform:translateY(0) scale(1,1)}}
+/* 公開とダウンロードの演出 */
+.app-main{opacity:0;transform-box:fill-box;transform-origin:center}
+.copy{opacity:0}
+.play .app-main{animation:app-pop 6s ease-out infinite}
+.play .copy{animation:download 6s ease-in-out infinite;animation-delay:var(--dl-delay,0s)}
+@keyframes app-pop{0%{opacity:0;transform:translateY(-26px) scale(.8)}10%,92%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(0) scale(1)}}
+@keyframes download{0%,18%{opacity:0;transform:translate(0,0)}30%{opacity:1}62%,88%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@media (prefers-reduced-motion:reduce){.eyes,.idle-bob,.walk-body,.walk-foot-l,.walk-foot-r,.walk-hand-l,.walk-hand-r,.jump,.jump-hand-l,.jump-hand-r,.jump-foot-l,.jump-foot-r,.seedy-float,.play .app-main,.play .copy{animation:none}.app-main,.copy{opacity:1}}
+</style></head><body>
+<nav class="site-nav"><a class="home" href="#">☁ 雲のシーディ</a><a href="#">マップ</a><a href="#">🎮</a></nav>
+<main>
+<h1>App Storeで<span>公開</span>される</h1>
+<p class="lead">申請が承認されたらApp Store Connectでアプリを公開する</p>
+<div class="scene" id="scene"><svg viewBox="0 0 960 540" role="img" aria-label="App Storeにアプリが並び、iPhoneユーザーがダウンロードする場面">
+<defs>
+<g id="char"><ellipse cx="-17" cy="25" rx="13" ry="7" fill="#e87aa8"/><ellipse cx="19" cy="25" rx="13" ry="7" fill="#e87aa8"/><g class="idle-bob"><ellipse cx="-34" cy="10" rx="10" ry="6" fill="currentColor" transform="rotate(-28 -34 10)"/><ellipse cx="34" cy="10" rx="10" ry="6" fill="currentColor" transform="rotate(28 34 10)"/><ellipse cx="0" cy="0" rx="37" ry="29" fill="currentColor"/><g class="eyes"><ellipse cx="-4" cy="-4" rx="3.6" ry="5" fill="#334155"/><ellipse cx="15" cy="-4" rx="3.6" ry="5" fill="#334155"/></g><path d="M1 6 Q8 12 15 6" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></g></g>
+<g id="char-walk"><ellipse class="walk-foot-l" cx="-17" cy="25" rx="13" ry="7" fill="#e87aa8"/><ellipse class="walk-foot-r" cx="19" cy="25" rx="13" ry="7" fill="#e87aa8"/><g class="walk-body"><ellipse class="walk-hand-l" cx="-36" cy="7" rx="11" ry="6.5" fill="currentColor"/><ellipse class="walk-hand-r" cx="36" cy="7" rx="11" ry="6.5" fill="currentColor"/><ellipse cx="0" cy="0" rx="37" ry="29" fill="currentColor"/><g class="eyes"><ellipse cx="-4" cy="-4" rx="3.6" ry="5" fill="#334155"/><ellipse cx="15" cy="-4" rx="3.6" ry="5" fill="#334155"/></g><path d="M1 6 Q8 12 15 6" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></g></g>
+<g id="char-jump"><ellipse class="jump-foot-l" cx="-17" cy="25" rx="13" ry="7" fill="#e87aa8"/><ellipse class="jump-foot-r" cx="19" cy="25" rx="13" ry="7" fill="#e87aa8"/><ellipse class="jump-hand-l" cx="-34" cy="10" rx="10" ry="6" fill="currentColor"/><ellipse class="jump-hand-r" cx="34" cy="10" rx="10" ry="6" fill="currentColor"/><ellipse cx="0" cy="0" rx="37" ry="29" fill="currentColor"/><g class="eyes"><ellipse cx="-4" cy="-4" rx="3.6" ry="5" fill="#334155"/><ellipse cx="15" cy="-4" rx="3.6" ry="5" fill="#334155"/></g><path d="M1 6 Q8 12 15 6" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></g>
+<g id="seedy"><path d="M-38 14 Q-46 -6 -28 -10 Q-30 -30 -8 -27 Q2 -42 20 -30 Q40 -34 40 -12 Q54 0 40 14 Q22 26 -4 21 Q-28 26 -38 14Z" fill="#fff" stroke="#bfe3f5" stroke-width="3"/><g class="eyes"><ellipse cx="-2" cy="-6" rx="3.6" ry="5" fill="#334155"/><ellipse cx="16" cy="-6" rx="3.6" ry="5" fill="#334155"/></g><path d="M3 4 Q9 10 16 4" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></g>
+<linearGradient id="store-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+<!-- 「A」に見えるよう、斜線を上で交差させ、横線をはっきり入れた独自アイコン -->
+<g id="a-mark"><g fill="none" stroke="url(#store-grad)" stroke-width="7.5" stroke-linecap="round"><path d="M-17 19 L5 -20"/><path d="M17 19 L-5 -20"/></g><path d="M-15 7 L15 7" fill="none" stroke="#0284c7" stroke-width="9" stroke-linecap="round"/></g>
+<g id="store-icon"><rect x="-36" y="-36" width="72" height="72" rx="17" fill="#fff" stroke="#38bdf8" stroke-width="5"/><use href="#a-mark"/></g>
+<!-- 配布されるアプリのアイコンも雲ではなく同じ「A」アイコンにする。場所を示す上部のアイコンと見分けるため、薄い水色地にする -->
+<g id="app-icon"><rect x="-32" y="-32" width="64" height="64" rx="16" fill="#e8f7ff" stroke="#38bdf8" stroke-width="4"/><use href="#a-mark" transform="scale(.82)"/></g>
+</defs>
+<rect width="960" height="540" fill="#bfe8ff"/>
+<!-- 雲の上の広場: 地面は白ベタ塗り・直線 -->
+<rect x="110" y="228" width="740" height="34" fill="#fff"/>
+<use href="#store-icon" transform="translate(480 68)"/>
+<!-- 広場に並ぶアプリ -->
+<use href="#app-icon" transform="translate(372 196) scale(.72)" opacity=".55"/>
+<use href="#app-icon" transform="translate(588 196) scale(.72)" opacity=".55"/>
+<g class="app-main"><use href="#app-icon" transform="translate(480 192)"/></g>
+<!-- 広場のキャラクター（色と名前は仮） -->
+<g class="seedy-float"><use href="#seedy" transform="translate(205 202)"/></g>
+<use href="#char" transform="translate(755 196)" color="#ffd6e7" style="--idle-delay:-.24s"/>
+<!-- 地上: 地面は緑ベタ塗り・直線 -->
+<rect y="443" width="960" height="97" fill="#dff3d8"/>
+<!-- 地上のキャラクター（色と名前は仮） -->
+<use href="#char-walk" transform="translate(220 411)" color="#ffe9a8" style="--walk-delay:0s"/>
+<g class="jump" style="--jump-delay:-.35s"><use href="#char-jump" transform="translate(480 411)" color="#c9f2dc"/></g>
+<use href="#char" transform="translate(740 411)" color="#e3d7ff" style="--idle-delay:-.36s"/>
+<!-- ダウンロードされるコピー -->
+<g class="copy" style="--dx:-260px;--dy:158px;--dl-delay:0s"><use href="#app-icon" transform="translate(480 192) scale(.62)"/></g>
+<g class="copy" style="--dx:0px;--dy:158px;--dl-delay:.35s"><use href="#app-icon" transform="translate(480 192) scale(.62)"/></g>
+<g class="copy" style="--dx:260px;--dy:158px;--dl-delay:.7s"><use href="#app-icon" transform="translate(480 192) scale(.62)"/></g>
+</svg></div>
+<div class="controls"><button type="button" onclick="play()">もう一度公開する</button></div>
+<section>
+<h2>ここで何が起きている？</h2>
+<ul>
+<li>承認されたアプリがApp Storeに並ぶ</li>
+<li>iPhoneユーザーがダウンロードできる</li>
+<li>公開のタイミングはストア管理者が決める</li>
+</ul>
+</section>
+</main>
+<script>
+function play(){const s=document.getElementById('scene');s.classList.remove('play');void s.offsetWidth;s.classList.add('play')}
+play();
+</script>
+</body></html>
