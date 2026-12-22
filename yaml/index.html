@@ -1,0 +1,174 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow／Jobのレシピ（.yaml）</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+pre{background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--md-outline);border-radius:16px;padding:16px;overflow-x:auto;line-height:1.6}
+code{font-family:ui-monospace,monospace;font-size:14px}
+.lead{line-height:1.8;margin:0 0 18px}
+section{line-height:1.8}
+section h2{margin-top:0}
+</style></head><body><nav class="site-nav"><a class="home" href="../">☁ 雲のシーディ</a><a href="../map/">マップ</a><a href="../map-phaser/">🎮</a></nav><main>
+<h1>Workflow／Jobのレシピ（.yaml）</h1>
+<p class="lead">WorkflowとJobのレシピを.yamlに書いて、ビルドからTestFlightアップロード、審査申請までをつなげる</p>
+
+<section><h2>ここで何が起きている？</h2>
+<ul>
+<li>Workflowは手順全体、Jobはその中の仕事の単位</li>
+<li>レシピの書き方とファイル形式がYAMLで、置き場所は<code>.github/workflows/</code></li>
+<li>秘密情報は.yamlに書かず、GitHub Secretsから名前で参照する</li>
+<li>審査申請の操作は自動化できても、公開のタイミングはストア管理者が決める</li>
+</ul>
+</section>
+
+<section><h2>先に用意するもの</h2>
+<p>秘密情報はGitHub Secretsへ、秘密でない設定はVariablesへ置きます</p>
+<ul>
+<li><code>APP_STORE_CONNECT_API_KEY_ID</code>（Secrets）: APIキーのKey ID</li>
+<li><code>APP_STORE_CONNECT_API_ISSUER_ID</code>（Secrets）: APIキーのIssuer ID</li>
+<li><code>APP_STORE_CONNECT_API_KEY_P8_BASE64</code>（Secrets）: .p8をBase64化したもの</li>
+<li><code>BUILD_CERTIFICATE_BASE64</code>（Secrets）: 配布用証明書.p12をBase64化したもの</li>
+<li><code>P12_PASSWORD</code>（Secrets）: .p12のパスワード</li>
+<li><code>BUILD_PROVISION_PROFILE_BASE64</code>（Secrets）: プロビジョニングプロファイルをBase64化したもの</li>
+<li><code>KEYCHAIN_PASSWORD</code>（Secrets）: Runner上で一時的に作るキーチェーンのパスワード</li>
+<li><code>APP_IDENTIFIER</code>、<code>SCHEME</code>、<code>PROJECT</code>（Variables）: アプリの識別子とビルド対象</li>
+</ul>
+</section>
+
+<section><h2>Workflow全文</h2>
+<p><code>.github/workflows/ios-release.yaml</code>として置く想定です</p>
+<pre><code>name: iOS Release
+
+on:
+  push:
+    tags:
+      - &quot;v*&quot;
+  workflow_dispatch:
+    inputs:
+      submit_for_review:
+        description: &quot;審査申請まで進める&quot;
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  APP_IDENTIFIER: ${{ vars.APP_IDENTIFIER }}
+  SCHEME: ${{ vars.SCHEME }}
+  PROJECT: ${{ vars.PROJECT }}
+
+jobs:
+  release:
+    name: ビルド・署名・アップロード・審査申請
+    runs-on: macos-latest
+    steps:
+      - name: コードを受け取る
+        uses: actions/checkout@v4
+
+      - name: 証明書とプロファイルをRunnerへ置く
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
+          PROFILE_PATH=$RUNNER_TEMP/build_pp.mobileprovision
+          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+          echo -n &quot;$BUILD_CERTIFICATE_BASE64&quot; | base64 --decode -o &quot;$CERTIFICATE_PATH&quot;
+          echo -n &quot;$BUILD_PROVISION_PROFILE_BASE64&quot; | base64 --decode -o &quot;$PROFILE_PATH&quot;
+          security create-keychain -p &quot;$KEYCHAIN_PASSWORD&quot; &quot;$KEYCHAIN_PATH&quot;
+          security set-keychain-settings -lut 21600 &quot;$KEYCHAIN_PATH&quot;
+          security unlock-keychain -p &quot;$KEYCHAIN_PASSWORD&quot; &quot;$KEYCHAIN_PATH&quot;
+          security import &quot;$CERTIFICATE_PATH&quot; -P &quot;$P12_PASSWORD&quot; -A -t cert -f pkcs12 -k &quot;$KEYCHAIN_PATH&quot;
+          security list-keychain -d user -s &quot;$KEYCHAIN_PATH&quot;
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp &quot;$PROFILE_PATH&quot; ~/Library/MobileDevice/Provisioning\ Profiles/
+
+      - name: APIキーをRunnerへ置く
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        run: |
+          mkdir -p ~/private_keys
+          echo -n &quot;$API_KEY_P8_BASE64&quot; | base64 --decode \
+            -o ~/private_keys/AuthKey_${API_KEY_ID}.p8
+
+      - name: ビルドして.ipaを書き出す
+        run: |
+          xcodebuild archive \
+            -project &quot;$PROJECT&quot; \
+            -scheme &quot;$SCHEME&quot; \
+            -configuration Release \
+            -destination &quot;generic/platform=iOS&quot; \
+            -archivePath &quot;$RUNNER_TEMP/$SCHEME.xcarchive&quot; \
+            CODE_SIGN_STYLE=Manual
+          cat &gt; &quot;$RUNNER_TEMP/ExportOptions.plist&quot; &lt;&lt;&#x27;PLIST&#x27;
+          &lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+          &lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+          &lt;plist version=&quot;1.0&quot;&gt;
+          &lt;dict&gt;
+            &lt;key&gt;method&lt;/key&gt;
+            &lt;string&gt;app-store-connect&lt;/string&gt;
+            &lt;key&gt;signingStyle&lt;/key&gt;
+            &lt;string&gt;manual&lt;/string&gt;
+          &lt;/dict&gt;
+          &lt;/plist&gt;
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath &quot;$RUNNER_TEMP/$SCHEME.xcarchive&quot; \
+            -exportOptionsPlist &quot;$RUNNER_TEMP/ExportOptions.plist&quot; \
+            -exportPath &quot;$RUNNER_TEMP/export&quot;
+
+      - name: TestFlightへアップロードする
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app \
+            -f &quot;$RUNNER_TEMP/export/$SCHEME.ipa&quot; \
+            -t ios \
+            --apiKey &quot;$API_KEY_ID&quot; \
+            --apiIssuer &quot;$API_ISSUER_ID&quot;
+
+      - name: 審査申請する
+        if: ${{ github.event_name == &#x27;workflow_dispatch&#x27; &amp;&amp; inputs.submit_for_review }}
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: |
+          cat &gt; &quot;$RUNNER_TEMP/api_key.json&quot; &lt;&lt;JSON
+          {
+            &quot;key_id&quot;: &quot;$API_KEY_ID&quot;,
+            &quot;issuer_id&quot;: &quot;$API_ISSUER_ID&quot;,
+            &quot;key&quot;: &quot;$(cat ~/private_keys/AuthKey_${API_KEY_ID}.p8)&quot;,
+            &quot;in_house&quot;: false
+          }
+          JSON
+          fastlane deliver \
+            --api_key_path &quot;$RUNNER_TEMP/api_key.json&quot; \
+            --app_identifier &quot;$APP_IDENTIFIER&quot; \
+            --skip_binary_upload true \
+            --submit_for_review true \
+            --automatic_release false \
+            --force true
+</code></pre>
+</section>
+
+<section><h2>読み方</h2>
+<ul>
+<li>Jobは<code>release</code>の1つだけで、macOS Runner上で上から順に進む</li>
+<li>審査申請のステップは、手動実行で選んだときだけ動く</li>
+<li><code>--automatic_release false</code>: 承認されても自動では公開せず、公開のタイミングはストア管理者が決める</li>
+<li>審査申請には、メタデータやスクリーンショットがリポジトリ側にそろっていることが前提</li>
+</ul>
+</section>
+
+<section><h2>使うときの調整</h2>
+<ul>
+<li>XcodeのバージョンはRunnerの既定に任せず、プロジェクトに合わせて固定する</li>
+<li>証明書とプロビジョニングプロファイルの期限切れは、失敗してから気づくことが多い</li>
+<li>ビルド番号はアップロードのたびに増やす必要がある</li>
+<li>fastlaneの導入方法はプロジェクトのGemfileに合わせる</li>
+</ul>
+</section>
+</main></body></html>

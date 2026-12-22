@@ -11,9 +11,9 @@
 </section>
 
 <section><h2>具体例：iOS編（ゴールから逆算）</h2>
-<a class="item" href="ios/01-appstore/"><div class="num">1</div><div><b>App Storeで公開される</b><span>ゴール。<br>人が集まる広場にアプリが並ぶ場面。</span></div><div class="tag done">試作あり</div></a>
-<a class="item" href="ios/signing-review/"><div class="num">2</div><div><b>App Store Connectで審査申請する</b><span>人の判断。<br>デプロイ大王の門。<br>自動化の境界線の外。</span></div><div class="tag done">試作あり</div></a>
-<a class="item" href="ios/03-testflight/"><div class="num">3</div><div><b>TestFlightへ .ipa をアップロードする</b><span>CDの役目はここまで。<br>シーディがお届けするアニメ。</span></div><div class="tag done">試作あり</div></a>
+<a class="item" href="ios/01-appstore-remake/"><div class="num">1</div><div><b>アプリを公開する</b><span>申請が承認されたらApp Store Connectでアプリを公開する</span></div><div class="tag done">作り直し試作あり</div></a>
+<a class="item" href="ios/02-review-remake/"><div class="num">2</div><div><b>App Store Connectで審査申請する</b><span>TestFlightにアップロードしたビルドを選んで審査申請する</span></div><div class="tag done">作り直し試作あり</div></a>
+<a class="item" href="ios/03-testflight/"><div class="num">3</div><div><b>TestFlightへ.ipaをアップロードする</b><span>CDの役目はここまで。<br>シーディがお届けするアニメ。</span></div><div class="tag done">試作あり</div></a>
 <a class="item" href="ios/04-api-key/"><div class="num">4</div><div><b>App Store Connect APIキー</b><span>Issuer ID / Key ID / .p8。<br>鍵アイテムとして見せる。</span></div><div class="tag done">試作あり</div></a>
 <a class="item" href="ios/signing-review/"><div class="num">5</div><div><b>証明書とプロビジョニングプロファイルで署名する</b><span>サイニィの場面。<br>CDの中の道具として。</span></div><div class="tag done">試作あり</div></a>
 <a class="item" href="ios/06-macos-runner/"><div class="num">6</div><div><b>macOS Runnerでビルドする</b><span>ビルディの場面。<br>Xcodeが必要な理由。</span></div><div class="tag done">試作あり</div></a>
@@ -24,16 +24,17 @@
 <section><h2>具体例：Android編（対になる流れ）</h2>
 <div class="item"><div class="num">1</div><div><b>Google Playで公開される</b><span>ゴール。</span></div><div class="tag todo">未着手</div></div>
 <div class="item"><div class="num">2</div><div><b>Google Play Consoleで審査申請する</b><span>人の判断。</span></div><div class="tag todo">未着手</div></div>
-<div class="item"><div class="num">3</div><div><b>内部テストへ .aab をアップロードする</b><span>シーディがお届けするアニメ。<br>iOS編と対に。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">3</div><div><b>内部テストへ.aabをアップロードする</b><span>シーディがお届けするアニメ。<br>iOS編と対に。</span></div><div class="tag todo">未着手</div></div>
 <div class="item"><div class="num">4</div><div><b>サービスアカウントJSON</b><span>鍵アイテム。</span></div><div class="tag todo">未着手</div></div>
 <div class="item"><div class="num">5</div><div><b>keystoreで署名する</b><span>サイニィの場面。</span></div><div class="tag todo">未着手</div></div>
 <div class="item"><div class="num">6</div><div><b>Linux Runnerでビルドする</b><span>ビルディの場面。<br>macOSが要らない違い。</span></div><div class="tag todo">未着手</div></div>
 </section>
 
 <section><h2>共通・分岐</h2>
+<a class="item" href="yaml/"><div class="num">-</div><div><b>Workflow／Jobのレシピ（.yaml）</b><span>実際のYAMLソース<br>ビルドからTestFlightアップロード、審査申請まで</span></div><div class="tag done">試作あり</div></a>
 <div class="item"><div class="num">-</div><div><b>テスト配信の共存</b><span>Firebase App Distribution／TestFlight／Play内部テスト。<br>目的で使い分ける。</span></div><div class="tag todo">未着手</div></div>
 <div class="item"><div class="num">-</div><div><b>バッドエンド（CD後回し）</b><span>権限不足、属人化、環境分けの後付け。</span></div><div class="tag todo">未着手</div></div>
-<div class="item"><div class="num">-</div><div><b>見守りと運用の周回</b><span>ミハリィ（仮名）が地上へ通知し、次のリリースへ。</span></div><div class="tag todo">未着手</div></div>
+<div class="item"><div class="num">-</div><div><b>見守りと運用の周回</b><span>ミハリィ（仮名）が地上へ通知し、次の公開へ。</span></div><div class="tag todo">未着手</div></div>
 <div class="item"><div class="num">-</div><div><b>続編候補：Firebase運用保守編</b><span>一通り終わってから。</span></div><div class="tag later">後で</div></div>
 </section>
 </main></body></html>
