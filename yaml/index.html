@@ -8,15 +8,27 @@ section{line-height:1.8}
 section h2{margin-top:0}
 </style></head><body><nav class="site-nav"><a class="home" href="../">☁ 雲のシーディ</a><a href="../map/">マップ</a><a href="../map-phaser/">🎮</a></nav><main>
 <h1>Workflow／Jobのレシピ（.yaml）</h1>
-<p class="lead">WorkflowとJobのレシピを.yamlに書いて、ビルドからTestFlightアップロード、審査申請までをつなげる</p>
+<p class="lead">ブランチへpushすると配布が始まり、公開が終わったらmainへマージしてタグで記録を残す</p>
 
 <section><h2>ここで何が起きている？</h2>
 <ul>
 <li>Workflowは手順全体、Jobはその中の仕事の単位</li>
 <li>レシピの書き方とファイル形式がYAMLで、置き場所は<code>.github/workflows/</code></li>
+<li>配布はブランチへのpushで実行し、失敗しても直してpushし直せば何度でもやり直せる</li>
 <li>秘密情報は.yamlに書かず、GitHub Secretsから名前で参照する</li>
 <li>審査申請の操作は自動化できても、公開のタイミングはストア管理者が決める</li>
 </ul>
+</section>
+
+<section><h2>ブランチと配布先</h2>
+<ul>
+<li><code>develop</code>: 開発環境テスト用。pushするとFirebase App Distributionへ配布する</li>
+<li><code>staging</code>: ステージ環境テスト用。pushするとFirebase App Distributionへ配布する</li>
+<li><code>release</code>: 本番用。pushするとTestFlightへアップロードし、確認とやり直しをここで繰り返す</li>
+<li><code>main</code>: 公開完了後に<code>release</code>をマージする場所。マージ後に<code>v1.0.0</code>のようなタグを付けると、リリースノートを作る処理が自動で実行される</li>
+</ul>
+<p>このページはiOSアプリの例です。Androidでは<code>release</code>の配布先が内部テストにあたります</p>
+<p>ストア公開までは<code>release</code>で進め、公開が終わって初めて<code>main</code>へマージします。タグは公開を始める合図ではなく、公開が終わった記録として付けます</p>
 </section>
 
 <section><h2>先に用意するもの</h2>
@@ -27,29 +39,40 @@ section h2{margin-top:0}
 <li><code>APP_STORE_CONNECT_API_KEY_P8_BASE64</code>（Secrets）: .p8をBase64化したもの</li>
 <li><code>BUILD_CERTIFICATE_BASE64</code>（Secrets）: 配布用証明書.p12をBase64化したもの</li>
 <li><code>P12_PASSWORD</code>（Secrets）: .p12のパスワード</li>
-<li><code>BUILD_PROVISION_PROFILE_BASE64</code>（Secrets）: プロビジョニングプロファイルをBase64化したもの</li>
+<li><code>BUILD_PROVISION_PROFILE_DEVELOP_BASE64</code>、<code>BUILD_PROVISION_PROFILE_STAGING_BASE64</code>、<code>BUILD_PROVISION_PROFILE_RELEASE_BASE64</code>（Secrets）: 環境ごとのプロビジョニングプロファイルをBase64化したもの</li>
 <li><code>KEYCHAIN_PASSWORD</code>（Secrets）: Runner上で一時的に作るキーチェーンのパスワード</li>
+<li><code>FIREBASE_SERVICE_ACCOUNT_BASE64</code>（Secrets）: Firebase App Distributionへ配布するためのサービスアカウントJSONをBase64化したもの</li>
 <li><code>APP_IDENTIFIER</code>、<code>SCHEME</code>、<code>PROJECT</code>（Variables）: アプリの識別子とビルド対象</li>
+<li><code>FIREBASE_APP_ID_DEVELOP</code>、<code>FIREBASE_APP_ID_STAGING</code>（Variables）: 環境ごとのFirebaseのアプリID</li>
+<li><code>FIREBASE_TESTER_GROUPS</code>（Variables）: 配布先のテスターグループ</li>
 </ul>
 </section>
 
 <section><h2>Workflow全文</h2>
-<p><code>.github/workflows/ios-release.yaml</code>として置く想定です</p>
-<pre><code>name: iOS Release
+<p><code>.github/workflows/ios-distribution.yaml</code>として置く想定です。iOSアプリ周りの処理を1つのWorkflowにまとめ、環境ごとの分岐はブランチ名で切り替えます</p>
+<pre><code>name: iOSアプリ配布
 
 on:
   push:
+    branches:
+      - develop
+      - staging
+      - release
     tags:
       - &quot;v*&quot;
   workflow_dispatch:
     inputs:
       submit_for_review:
-        description: &quot;審査申請まで進める&quot;
+        description: &quot;審査申請まで進める（releaseブランチで実行したときだけ）&quot;
         type: boolean
         default: false
 
 permissions:
   contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   APP_IDENTIFIER: ${{ vars.APP_IDENTIFIER }}
@@ -57,25 +80,62 @@ env:
   PROJECT: ${{ vars.PROJECT }}
 
 jobs:
-  release:
-    name: ビルド・署名・アップロード・審査申請
+  distribute:
+    name: ビルド・署名・配布
+    if: ${{ !startsWith(github.ref, &#x27;refs/tags/&#x27;) }}
     runs-on: macos-latest
     steps:
       - name: コードを受け取る
         uses: actions/checkout@v4
 
+      - name: ブランチから環境と配布先を決める
+        run: |
+          case &quot;$GITHUB_REF_NAME&quot; in
+            develop)
+              echo &quot;ENVIRONMENT=develop&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;CONFIGURATION=Debug&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;EXPORT_METHOD=ad-hoc&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;DISTRIBUTION=firebase&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;FIREBASE_APP_ID=${{ vars.FIREBASE_APP_ID_DEVELOP }}&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              ;;
+            staging)
+              echo &quot;ENVIRONMENT=staging&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;CONFIGURATION=Release&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;EXPORT_METHOD=ad-hoc&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;DISTRIBUTION=firebase&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;FIREBASE_APP_ID=${{ vars.FIREBASE_APP_ID_STAGING }}&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              ;;
+            release)
+              echo &quot;ENVIRONMENT=release&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;CONFIGURATION=Release&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;EXPORT_METHOD=app-store-connect&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              echo &quot;DISTRIBUTION=testflight&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+              ;;
+            *)
+              echo &quot;配布対象ではないブランチです: $GITHUB_REF_NAME&quot; &gt;&amp;2
+              exit 1
+              ;;
+          esac
+
       - name: 証明書とプロファイルをRunnerへ置く
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
-          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          PROFILE_DEVELOP_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_DEVELOP_BASE64 }}
+          PROFILE_STAGING_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_STAGING_BASE64 }}
+          PROFILE_RELEASE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_RELEASE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: |
+          case &quot;$ENVIRONMENT&quot; in
+            develop) PROFILE_BASE64=&quot;$PROFILE_DEVELOP_BASE64&quot; ;;
+            staging) PROFILE_BASE64=&quot;$PROFILE_STAGING_BASE64&quot; ;;
+            release) PROFILE_BASE64=&quot;$PROFILE_RELEASE_BASE64&quot; ;;
+          esac
           CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
           PROFILE_PATH=$RUNNER_TEMP/build_pp.mobileprovision
           KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
           echo -n &quot;$BUILD_CERTIFICATE_BASE64&quot; | base64 --decode -o &quot;$CERTIFICATE_PATH&quot;
-          echo -n &quot;$BUILD_PROVISION_PROFILE_BASE64&quot; | base64 --decode -o &quot;$PROFILE_PATH&quot;
+          echo -n &quot;$PROFILE_BASE64&quot; | base64 --decode -o &quot;$PROFILE_PATH&quot;
           security create-keychain -p &quot;$KEYCHAIN_PASSWORD&quot; &quot;$KEYCHAIN_PATH&quot;
           security set-keychain-settings -lut 21600 &quot;$KEYCHAIN_PATH&quot;
           security unlock-keychain -p &quot;$KEYCHAIN_PASSWORD&quot; &quot;$KEYCHAIN_PATH&quot;
@@ -85,6 +145,7 @@ jobs:
           cp &quot;$PROFILE_PATH&quot; ~/Library/MobileDevice/Provisioning\ Profiles/
 
       - name: APIキーをRunnerへ置く
+        if: ${{ env.DISTRIBUTION == &#x27;testflight&#x27; }}
         env:
           API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
@@ -98,17 +159,18 @@ jobs:
           xcodebuild archive \
             -project &quot;$PROJECT&quot; \
             -scheme &quot;$SCHEME&quot; \
-            -configuration Release \
+            -configuration &quot;$CONFIGURATION&quot; \
             -destination &quot;generic/platform=iOS&quot; \
             -archivePath &quot;$RUNNER_TEMP/$SCHEME.xcarchive&quot; \
+            CURRENT_PROJECT_VERSION=&quot;$GITHUB_RUN_NUMBER&quot; \
             CODE_SIGN_STYLE=Manual
-          cat &gt; &quot;$RUNNER_TEMP/ExportOptions.plist&quot; &lt;&lt;&#x27;PLIST&#x27;
+          cat &gt; &quot;$RUNNER_TEMP/ExportOptions.plist&quot; &lt;&lt;PLIST
           &lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
           &lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
           &lt;plist version=&quot;1.0&quot;&gt;
           &lt;dict&gt;
             &lt;key&gt;method&lt;/key&gt;
-            &lt;string&gt;app-store-connect&lt;/string&gt;
+            &lt;string&gt;$EXPORT_METHOD&lt;/string&gt;
             &lt;key&gt;signingStyle&lt;/key&gt;
             &lt;string&gt;manual&lt;/string&gt;
           &lt;/dict&gt;
@@ -119,7 +181,24 @@ jobs:
             -exportOptionsPlist &quot;$RUNNER_TEMP/ExportOptions.plist&quot; \
             -exportPath &quot;$RUNNER_TEMP/export&quot;
 
+      - name: Firebase App Distributionへ配布する
+        if: ${{ env.DISTRIBUTION == &#x27;firebase&#x27; }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
+          FIREBASE_TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS }}
+        run: |
+          echo -n &quot;$FIREBASE_SERVICE_ACCOUNT_BASE64&quot; | base64 --decode \
+            -o &quot;$RUNNER_TEMP/firebase-service-account.json&quot;
+          export GOOGLE_APPLICATION_CREDENTIALS=&quot;$RUNNER_TEMP/firebase-service-account.json&quot;
+          npm install -g firebase-tools
+          firebase appdistribution:distribute \
+            &quot;$RUNNER_TEMP/export/$SCHEME.ipa&quot; \
+            --app &quot;$FIREBASE_APP_ID&quot; \
+            --groups &quot;$FIREBASE_TESTER_GROUPS&quot; \
+            --release-notes &quot;$ENVIRONMENT / $GITHUB_SHA&quot;
+
       - name: TestFlightへアップロードする
+        if: ${{ env.DISTRIBUTION == &#x27;testflight&#x27; }}
         env:
           API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
@@ -131,7 +210,7 @@ jobs:
             --apiIssuer &quot;$API_ISSUER_ID&quot;
 
       - name: 審査申請する
-        if: ${{ github.event_name == &#x27;workflow_dispatch&#x27; &amp;&amp; inputs.submit_for_review }}
+        if: ${{ github.event_name == &#x27;workflow_dispatch&#x27; &amp;&amp; inputs.submit_for_review &amp;&amp; github.ref_name == &#x27;release&#x27; }}
         env:
           API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
@@ -151,24 +230,47 @@ jobs:
             --submit_for_review true \
             --automatic_release false \
             --force true
+
+  published-record:
+    name: 公開の記録を残す
+    if: ${{ startsWith(github.ref, &#x27;refs/tags/v&#x27;) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: コードを受け取る
+        uses: actions/checkout@v4
+
+      - name: リリースノートを作る
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create &quot;$GITHUB_REF_NAME&quot; \
+            --title &quot;$GITHUB_REF_NAME&quot; \
+            --generate-notes
 </code></pre>
 </section>
 
 <section><h2>読み方</h2>
 <ul>
-<li>Jobは<code>release</code>の1つだけで、macOS Runner上で上から順に進む</li>
-<li>審査申請のステップは、手動実行で選んだときだけ動く</li>
+<li>Jobは配布用の<code>distribute</code>と、タグで動く公開記録用の<code>published-record</code>の2つで、どちらか一方だけが実行される</li>
+<li>最初のステップでブランチ名から環境、ビルド設定、配布先を決めるので、残りの手順は環境によらず共通になる</li>
+<li><code>develop</code>と<code>staging</code>はFirebase App Distributionへ、<code>release</code>はTestFlightへ届く</li>
+<li>審査申請のステップは、<code>release</code>で手動実行して選んだときだけ動く</li>
 <li><code>--automatic_release false</code>: 承認されても自動では公開せず、公開のタイミングはストア管理者が決める</li>
 <li>審査申請には、メタデータやスクリーンショットがリポジトリ側にそろっていることが前提</li>
+<li>公開完了後に<code>main</code>へマージしてタグを付けると、リリースノートが自動で作られ、どのコードが公開されたかを後から辿れる</li>
 </ul>
 </section>
 
 <section><h2>使うときの調整</h2>
 <ul>
 <li>XcodeのバージョンはRunnerの既定に任せず、プロジェクトに合わせて固定する</li>
+<li>環境ごとにBundle IDや接続先が違う場合は、ビルド設定側で切り替える</li>
+<li>Firebase App Distributionで配るiOSアプリは、配布先の端末を登録したプロビジョニングプロファイルが要る</li>
 <li>証明書とプロビジョニングプロファイルの期限切れは、失敗してから気づくことが多い</li>
-<li>ビルド番号はアップロードのたびに増やす必要がある</li>
-<li>fastlaneの導入方法はプロジェクトのGemfileに合わせる</li>
+<li>ビルド番号は実行回数を使っているので、アップロードのたびに増える</li>
+<li>fastlaneとFirebase CLIの導入方法はプロジェクトの構成に合わせる</li>
 </ul>
 </section>
 </main></body></html>
