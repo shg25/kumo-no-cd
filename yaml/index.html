@@ -16,7 +16,7 @@ section h2{margin-top:0}
 <li>レシピの書き方とファイル形式がYAMLで、置き場所は<code>.github/workflows/</code></li>
 <li>配布はブランチへのpushで実行し、失敗しても直してpushし直せば何度でもやり直せる</li>
 <li>秘密情報は.yamlに書かず、GitHub Secretsから名前で参照する</li>
-<li>審査申請の操作は自動化できても、公開のタイミングはストア管理者が決める</li>
+<li>ストア審査（App Review）へ申請する操作は自動化できても、公開のタイミングはストア管理者が決める</li>
 </ul>
 </section>
 
@@ -63,7 +63,7 @@ on:
   workflow_dispatch:
     inputs:
       submit_for_review:
-        description: &quot;審査申請まで進める（releaseブランチで実行したときだけ）&quot;
+        description: &quot;ストア審査へ申請するまで進める（releaseブランチで実行したときだけ）&quot;
         type: boolean
         default: false
 
@@ -209,7 +209,7 @@ jobs:
             --apiKey &quot;$API_KEY_ID&quot; \
             --apiIssuer &quot;$API_ISSUER_ID&quot;
 
-      - name: 審査申請する
+      - name: ストア審査へ申請する
         if: ${{ github.event_name == &#x27;workflow_dispatch&#x27; &amp;&amp; inputs.submit_for_review &amp;&amp; github.ref_name == &#x27;release&#x27; }}
         env:
           API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
@@ -256,9 +256,9 @@ jobs:
 <li>Jobは配布用の<code>distribute</code>と、タグで動く公開記録用の<code>published-record</code>の2つで、どちらか一方だけが実行される</li>
 <li>最初のステップでブランチ名から環境、ビルド設定、配布先を決めるので、残りの手順は環境によらず共通になる</li>
 <li><code>develop</code>と<code>staging</code>はFirebase App Distributionへ、<code>release</code>はTestFlightへ届く</li>
-<li>審査申請のステップは、<code>release</code>で手動実行して選んだときだけ動く</li>
+<li>ストア審査へ申請するステップは、<code>release</code>で手動実行して選んだときだけ動く</li>
 <li><code>--automatic_release false</code>: 承認されても自動では公開せず、公開のタイミングはストア管理者が決める</li>
-<li>審査申請には、メタデータやスクリーンショットがリポジトリ側にそろっていることが前提</li>
+<li>ストア審査へ申請するには、メタデータやスクリーンショットがリポジトリ側にそろっていることが前提</li>
 <li>公開完了後に<code>main</code>へマージしてタグを付けると、リリースノートが自動で作られ、どのコードが公開されたかを後から辿れる</li>
 </ul>
 </section>

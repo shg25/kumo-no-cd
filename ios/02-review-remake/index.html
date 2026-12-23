@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>App Store Connectで審査申請する</title>
+<title>App Store Connectでストア審査へ申請する</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap");
 :root{--md-primary:#0284c7;--md-on-primary:#fff;--md-primary-container:#e0f2fe;--md-on-primary-container:#082f49;--md-surface:#f8fafc;--md-on-surface:#1e293b;--md-outline:#bae6fd}
@@ -45,7 +45,7 @@ strong{font-weight:800}
 @keyframes jump-foot{0%,12%{transform:translate(0,0)}26%{transform:translate(-2px,0)}38%{transform:translate(7px,3px) scale(1.06)}54%{transform:translate(8px,4px) scale(1.08)}68%{transform:translate(5px,2px) scale(1.04)}80%{transform:translate(0,0)}88%{transform:translate(2px,0) scale(1.05,.95)}100%{transform:translate(0,0)}}
 .seedy-float{transform-box:fill-box;transform-origin:50% 100%;animation:seedy-float 2.8s ease-in-out infinite}
 @keyframes seedy-float{0%{transform:translateY(0) rotate(0deg)}12%{transform:translateY(-4px) rotate(0deg)}24%,38%{transform:translateY(0) rotate(0deg)}58%{transform:translateY(-38px) rotate(-2deg)}68%{transform:translateY(-42px) rotate(0deg)}88%{transform:translateY(-4px) rotate(1deg)}94%{transform:translateY(0) scale(1.03,.97)}100%{transform:translateY(0) scale(1,1)}}
-/* 審査申請の演出: シーディが荷物を門へ届け、門が開く */
+/* ストア審査の演出: シーディが荷物を門へ届け、門が開く */
 .deliver{opacity:1}
 .play .deliver{animation:deliver 6s ease-in-out infinite}
 @keyframes deliver{0%{transform:translate(0,0)}32%{transform:translate(215px,-14px)}46%,58%{transform:translate(215px,0)}78%{transform:translate(70px,-22px)}100%{transform:translate(0,0)}}
@@ -60,9 +60,9 @@ strong{font-weight:800}
 </style></head><body>
 <nav class="site-nav"><a class="home" href="../../">☁ 雲のシーディ</a><a href="../../map/">マップ</a><a href="../../map-phaser/">🎮</a></nav>
 <main>
-<h1>App Store Connectで<span>審査申請</span>する</h1>
-<p class="lead">TestFlightにアップロードしたビルドを選んで審査申請する</p>
-<div class="scene" id="scene"><svg viewBox="0 0 960 540" role="img" aria-label="シーディがアプリを門へ届けて審査申請する場面">
+<h1>App Store Connectで<span>ストア審査</span>へ申請する</h1>
+<p class="lead">TestFlightにアップロードしたビルドを選んでストア審査へ申請する</p>
+<div class="scene" id="scene"><svg viewBox="0 0 960 540" role="img" aria-label="シーディがアプリを門へ届けてストア審査へ申請する場面">
 <defs>
 <g id="char"><ellipse cx="-17" cy="25" rx="13" ry="7" fill="#e87aa8"/><ellipse cx="19" cy="25" rx="13" ry="7" fill="#e87aa8"/><g class="idle-bob"><ellipse cx="-34" cy="10" rx="10" ry="6" fill="currentColor" transform="rotate(-28 -34 10)"/><ellipse cx="34" cy="10" rx="10" ry="6" fill="currentColor" transform="rotate(28 34 10)"/><ellipse cx="0" cy="0" rx="37" ry="29" fill="currentColor"/><g class="eyes"><ellipse cx="-4" cy="-4" rx="3.6" ry="5" fill="#334155"/><ellipse cx="15" cy="-4" rx="3.6" ry="5" fill="#334155"/></g><path d="M1 6 Q8 12 15 6" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></g></g>
 <g id="char-walk"><ellipse class="walk-foot-l" cx="-17" cy="25" rx="13" ry="7" fill="#e87aa8"/><ellipse class="walk-foot-r" cx="19" cy="25" rx="13" ry="7" fill="#e87aa8"/><g class="walk-body"><ellipse class="walk-hand-l" cx="-36" cy="7" rx="11" ry="6.5" fill="currentColor"/><ellipse class="walk-hand-r" cx="36" cy="7" rx="11" ry="6.5" fill="currentColor"/><ellipse cx="0" cy="0" rx="37" ry="29" fill="currentColor"/><g class="eyes"><ellipse cx="-4" cy="-4" rx="3.6" ry="5" fill="#334155"/><ellipse cx="15" cy="-4" rx="3.6" ry="5" fill="#334155"/></g><path d="M1 6 Q8 12 15 6" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></g></g>
@@ -80,7 +80,7 @@ strong{font-weight:800}
 <rect x="90" y="428" width="780" height="34" fill="#fff"/>
 <!-- 場所を示す独自アイコン（App Store Connectを模したもの） -->
 <use href="#store-icon" transform="translate(560 66)"/>
-<!-- 門（審査申請・自動化の境界線） -->
+<!-- 門（ストア審査・自動化の境界線） -->
 <g>
 <rect x="486" y="196" width="26" height="232" fill="#fff" stroke="#38bdf8" stroke-width="5"/>
 <rect x="608" y="196" width="26" height="232" fill="#fff" stroke="#38bdf8" stroke-width="5"/>
@@ -105,12 +105,12 @@ strong{font-weight:800}
 <use href="#char-walk" transform="translate(168 396)" color="#ffd6e7" style="--walk-delay:0s"/>
 <g class="jump" style="--jump-delay:-.35s"><use href="#char-jump" transform="translate(872 396) scale(.82)" color="#c9f2dc"/></g>
 </svg></div>
-<div class="controls"><button type="button" onclick="play()">もう一度審査申請する</button></div>
+<div class="controls"><button type="button" onclick="play()">もう一度ストア審査へ申請する</button></div>
 <section>
 <h2>ここで何が起きている？</h2>
 <ul>
 <li>スクリーンショットや説明文などのメタデータをそろえる</li>
-<li>審査申請の操作は自動化できる</li>
+<li>ストア審査（App Review）へ申請する操作は自動化できる</li>
 <li>公開するかどうかはストア管理者が決める</li>
 </ul>
 </section>
