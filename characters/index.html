@@ -45,6 +45,17 @@ h2{font-size:20px;margin:24px 0 12px;text-align:left}
 h2:first-of-type{margin-top:0}
 @media (prefers-reduced-motion:reduce){.idle-bob,.walk-body,.walk-foot-l,.walk-foot-r,.walk-hand-l,.walk-hand-r,.seedy-sway,.jump,.jump-hand-l,.jump-hand-r,.jump-foot-l,.jump-foot-r,.seedy-float{animation:none}}
 text{text-anchor:middle;font-weight:800;fill:#2f7d5c}
+
+/* クリスマスシーン: 雪・ツリーの明滅・プレゼント運搬 */
+.xmas-idle{animation:xmas-idle .96s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+@keyframes xmas-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.xmas-seedy-sway{transform-box:fill-box;transform-origin:50% 100%;animation:xmas-seedy-sway 2.4s ease-in-out infinite}
+@keyframes xmas-seedy-sway{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-8px)}}
+.xmas-snow{animation:xmas-snowfall linear infinite}
+@keyframes xmas-snowfall{0%{transform:translateY(-30px);opacity:0}8%{opacity:.95}92%{opacity:.95}100%{transform:translateY(570px);opacity:0}}
+.xmas-twinkle{animation:xmas-twinkle 1.8s ease-in-out infinite;animation-delay:var(--tw-delay,0s)}
+@keyframes xmas-twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.xmas-idle,.xmas-seedy-sway,.xmas-snow,.xmas-twinkle{animation:none}}
 </style></head><body><main>
 <h2>立ち姿（小さな手つき）</h2>
 <div class="scene"><svg viewBox="0 0 960 540" role="img" aria-label="緑の地面に並ぶキャラクター">
@@ -109,6 +120,72 @@ text{text-anchor:middle;font-weight:800;fill:#2f7d5c}
 </svg></div>
 <p>上が立ち姿、真ん中が小さな手つきの歩行版、下がジャンプ版です。ジャンプ版ではシーディ以外が、少し身をかがめて身体を下に沈めてから上に飛び上がり、跳んだ瞬間に両手を少し斜め上に上げて両足を少し前に出し、着地で少し潰れます。位相をずらして全員が同時に跳ばないようにしています。シーディは揺れを一瞬止めてためてから、ふわっと上がって、ふわっと降りるだけの小さな演出です。</p>
 <p>シーディは手なしで今のまま、他のキャラクターには身体と同じ色の小さな手を付けています。立ち姿ではシーディは全体が、他のキャラクターは足を地面に固定したまま身体・手・顔が、横揺れなしで少しだけ縦に揺れ、手は少し斜め下向きにほんの少しだけ飛び出し、歩行版では歩行に合わせて左右交互に少し振ります。GitHub Pagesへの反映はまだしていません。</p>
+
+<h2>クリスマスシーン</h2>
+<div class="scene"><svg viewBox="0 0 960 540" role="img" aria-label="雪の降る夜、プレゼントを運ぶシーディと仲間たち">
+<defs>
+<g id="char-xmas"><ellipse cx="-17" cy="25" rx="13" ry="7" fill="#e87aa8"/><ellipse cx="19" cy="25" rx="13" ry="7" fill="#e87aa8"/><g class="xmas-idle"><ellipse cx="-34" cy="10" rx="10" ry="6" fill="currentColor" transform="rotate(-28 -34 10)"/><ellipse cx="34" cy="10" rx="10" ry="6" fill="currentColor" transform="rotate(28 34 10)"/><ellipse cx="0" cy="0" rx="37" ry="29" fill="currentColor"/><g class="eyes"><ellipse cx="-4" cy="-4" rx="3.6" ry="5" fill="#334155"/><ellipse cx="15" cy="-4" rx="3.6" ry="5" fill="#334155"/></g><path d="M1 6 Q8 12 15 6" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/><g transform="translate(7 -29) rotate(14)"><path d="M-16 2 Q-4 -22 14 -26 Q8 -12 16 2Z" fill="#e05252"/><ellipse cx="0" cy="3" rx="17" ry="5" fill="#fff"/><circle cx="15" cy="-25" r="6" fill="#fff"/></g></g></g>
+<g id="seedy-xmas"><path d="M-38 14 Q-46 -6 -28 -10 Q-30 -30 -8 -27 Q2 -42 20 -30 Q40 -34 40 -12 Q54 0 40 14 Q22 26 -4 21 Q-28 26 -38 14Z" fill="#fff" stroke="#bfe3f5" stroke-width="3"/><g class="eyes"><ellipse cx="-2" cy="-6" rx="3.6" ry="5" fill="#334155"/><ellipse cx="16" cy="-6" rx="3.6" ry="5" fill="#334155"/></g><path d="M3 4 Q9 10 16 4" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></g>
+<g id="gift-xmas"><rect x="-22" y="-30" width="44" height="30" rx="4" fill="#e05252"/><rect x="-25" y="-38" width="50" height="10" rx="4" fill="#c93f3f"/><rect x="-4" y="-38" width="8" height="38" fill="#ffd166"/><ellipse cx="-9" cy="-43" rx="9" ry="5" fill="none" stroke="#ffd166" stroke-width="4" transform="rotate(-24 -9 -43)"/><ellipse cx="9" cy="-43" rx="9" ry="5" fill="none" stroke="#ffd166" stroke-width="4" transform="rotate(24 9 -43)"/></g>
+</defs>
+<rect width="960" height="540" fill="#93c9ee"/>
+<!-- moon -->
+<path d="M868 52 a34 34 0 1 0 22 58 a27 27 0 1 1 -22 -58Z" fill="#fff3c4"/>
+<!-- falling snow -->
+<g fill="#fff">
+<circle class="xmas-snow" cx="60" cy="0" r="5" style="animation-duration:7s;animation-delay:-1s"/>
+<circle class="xmas-snow" cx="150" cy="0" r="4" style="animation-duration:9s;animation-delay:-4s"/>
+<circle class="xmas-snow" cx="240" cy="0" r="6" style="animation-duration:8s;animation-delay:-6s"/>
+<circle class="xmas-snow" cx="330" cy="0" r="4" style="animation-duration:10s;animation-delay:-2s"/>
+<circle class="xmas-snow" cx="420" cy="0" r="5" style="animation-duration:7.5s;animation-delay:-5s"/>
+<circle class="xmas-snow" cx="510" cy="0" r="4" style="animation-duration:9.5s;animation-delay:-3s"/>
+<circle class="xmas-snow" cx="600" cy="0" r="6" style="animation-duration:8.5s;animation-delay:-7s"/>
+<circle class="xmas-snow" cx="690" cy="0" r="4" style="animation-duration:10s;animation-delay:-1.5s"/>
+<circle class="xmas-snow" cx="780" cy="0" r="5" style="animation-duration:7s;animation-delay:-4.5s"/>
+<circle class="xmas-snow" cx="880" cy="0" r="4" style="animation-duration:9s;animation-delay:-6.5s"/>
+<circle class="xmas-snow" cx="105" cy="0" r="3.5" style="animation-duration:11s;animation-delay:-8s"/>
+<circle class="xmas-snow" cx="465" cy="0" r="3.5" style="animation-duration:11s;animation-delay:-.5s"/>
+<circle class="xmas-snow" cx="825" cy="0" r="3.5" style="animation-duration:11s;animation-delay:-9s"/>
+</g>
+<!-- snowy ground -->
+<rect y="452" width="960" height="88" fill="#ffffff"/>
+<ellipse cx="180" cy="458" rx="240" ry="22" fill="#ffffff"/>
+<ellipse cx="720" cy="458" rx="300" ry="22" fill="#ffffff"/>
+<!-- tree -->
+<g transform="translate(745 452)">
+<rect x="-11" y="-34" width="22" height="34" rx="5" fill="#9a6a4a"/>
+<path d="M0 -268 L62 -158 L-62 -158Z" fill="#35915f"/>
+<path d="M0 -212 L78 -96 L-78 -96Z" fill="#3e9e6b"/>
+<path d="M0 -150 L94 -28 L-94 -28Z" fill="#35915f"/>
+<g>
+<circle class="xmas-twinkle" cx="-26" cy="-196" r="7" fill="#e05252"/>
+<circle class="xmas-twinkle" cx="24" cy="-178" r="7" fill="#ffd166" style="--tw-delay:-.6s"/>
+<circle class="xmas-twinkle" cx="-44" cy="-128" r="7" fill="#ffd166" style="--tw-delay:-1.2s"/>
+<circle class="xmas-twinkle" cx="8" cy="-142" r="7" fill="#7cc7ff" style="--tw-delay:-.3s"/>
+<circle class="xmas-twinkle" cx="48" cy="-112" r="7" fill="#e05252" style="--tw-delay:-.9s"/>
+<circle class="xmas-twinkle" cx="-58" cy="-64" r="7" fill="#ff9ec4" style="--tw-delay:-1.5s"/>
+<circle class="xmas-twinkle" cx="-6" cy="-84" r="7" fill="#e05252" style="--tw-delay:-.45s"/>
+<circle class="xmas-twinkle" cx="56" cy="-52" r="7" fill="#ffd166" style="--tw-delay:-1.05s"/>
+<circle class="xmas-twinkle" cx="0" cy="-238" r="6" fill="#ff9ec4" style="--tw-delay:-.75s"/>
+</g>
+<path d="M0 -302 L8 -282 L29 -282 L12 -269 L18 -248 L0 -261 L-18 -248 L-12 -269 L-29 -282 L-8 -282Z" fill="#ffd166"/>
+</g>
+<!-- gifts under the tree -->
+<use href="#gift-xmas" transform="translate(655 470) scale(.8)"/>
+<g transform="translate(838 472) scale(.65)"><rect x="-22" y="-30" width="44" height="30" rx="4" fill="#4a90d9"/><rect x="-25" y="-38" width="50" height="10" rx="4" fill="#3a7cc2"/><rect x="-4" y="-38" width="8" height="38" fill="#fff"/><ellipse cx="-9" cy="-43" rx="9" ry="5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-24 -9 -43)"/><ellipse cx="9" cy="-43" rx="9" ry="5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(24 9 -43)"/></g>
+<!-- seedy carrying a gift -->
+<g transform="translate(185 318) scale(1.6)"><g class="xmas-seedy-sway">
+<use href="#seedy-xmas"/>
+<use href="#gift-xmas" transform="translate(-8 -34) scale(.85)"/>
+<g transform="translate(30 -32) rotate(16)"><path d="M-15 2 Q-4 -20 13 -24 Q7 -11 15 2Z" fill="#e05252"/><ellipse cx="0" cy="3" rx="16" ry="5" fill="#fff"/><circle cx="14" cy="-23" r="5.5" fill="#fff"/></g>
+</g></g>
+<!-- friends on the snow -->
+<use href="#char-xmas" transform="translate(345 425) scale(1.15)" color="#b8ecd2" style="--idle-delay:-.12s"/>
+<use href="#char-xmas" transform="translate(478 425) scale(1.15)" color="#ffd0a3" style="--idle-delay:-.36s"/>
+<use href="#char-xmas" transform="translate(600 425) scale(1.15)" color="#d8ceff" style="--idle-delay:-.6s"/>
+<use href="#char-xmas" transform="translate(895 425) scale(1.15)" color="#bfe9ff" style="--idle-delay:-.84s"/>
+</svg></div>
+<p>プレゼントを運ぶシーディたちから、よいクリスマスイブを</p>
 </main>
 <script>
 const scene=document.getElementById('walkScene');
